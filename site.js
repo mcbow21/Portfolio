@@ -107,7 +107,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var strip = document.querySelector('.strip');
-  var BASE = 70;            // pixels per second
+  var BASE = 100;           // pixels per second
   var SLOW = BASE * 0.25;   // speed while hovering
   var speed = BASE, target = BASE, x = 0, last = performance.now();
   strip.addEventListener('mouseenter', function () { target = SLOW; });
