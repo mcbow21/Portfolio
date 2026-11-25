@@ -6,7 +6,7 @@
 <title>Mia Bowman | Graphic Design &amp; UX/UI Design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..1000&family=Instrument+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -14,73 +14,53 @@
 
 <!-- ============ NAV ============ -->
 <header class="nav">
-  <a href="#about">About</a>
-  <a href="#work">Work</a>
-  <a href="#connect">Connect</a>
+  <a href="about.html" data-text="About">About</a>
+  <a href="#top" aria-current="page" data-text="Work">Work</a>
+  <a href="#connect" data-text="Connect">Connect</a>
 </header>
 
 <main>
   <!-- ============ HERO ============ -->
-  <section class="hero">
+  <section class="hero" data-reveal>
     <h1 class="name"><span class="mask"><span>Mia Bowman</span></span></h1>
-    <div class="role">
-      <span class="mask"><span>Graphic Design</span></span>
-      <span class="mask"><span>Portfolio</span></span>
-      <span class="mask"><span>UX/UI Design</span></span>
-    </div>
+    <p class="role"><span class="mask"><span>Graphic Design | UX/UI Design</span></span></p>
 
     <a class="peek" href="#work">
-      <span>take a peek at<br>my work</span>
+      <span>check out my<br>recent work</span>
       <svg class="arrow" viewBox="0 0 28 60" aria-hidden="true"><path d="M14 0v58M2 46l12 12 12-12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     </a>
   </section>
 
-  <!-- ============ SCROLLING MOCKUPS (blank for now) ============ -->
+  <!-- ============ SCROLLING MOCKUPS ============ -->
   <section class="strip" id="work" aria-label="Featured work">
     <div class="track">
       <div class="set">
+        <!-- ba.be.O shots are spaced out so other projects can fill the gaps -->
         <figure class="mock"><img src="assets/carousel/babeo-1.jpg" alt="ba.be.O logo on a knit sweater"></figure>
+        <figure class="mock"><img src="assets/carousel/banff-1.jpg" alt="Beautiful Banff folded brochure held in hand"></figure>
+        <figure class="mock"><img src="assets/carousel/babeo-2.jpg" alt="ba.be.O hang tags on chunky knit"></figure>
         <figure class="mock"></figure>
+        <figure class="mock"><img src="assets/carousel/babeo-3.jpg" alt="ba.be.O belly band on a folded onesie in a gift box"></figure>
         <figure class="mock"></figure>
+        <figure class="mock"><img src="assets/carousel/babeo-4.jpg" alt="ba.be.O storefront sign on a brick wall"></figure>
         <figure class="mock"></figure>
-        <figure class="mock"></figure>
+        <figure class="mock"><img src="assets/carousel/babeo-5.jpg" alt="ba.be.O label on a baby's knit hat"></figure>
         <figure class="mock"></figure>
       </div>
     </div>
   </section>
 
-  <!-- ============ PROCESS ============ -->
-  <section class="process" id="process">
-    <h2 aria-label="Where design meets function."><span class="mask"><span aria-hidden="true">Where design meets <span class="typed" data-words="function|quality|intention|problem-solving|usability|strategy|meaning">function</span><span class="caret"></span>.</span></span></h2>
-    <p class="eyebrow"><span class="mask"><span>My Process</span></span></p>
-    <ol class="steps">
-      <li>
-        <span class="num"><span class="mask"><span>01</span></span></span>
-        <div><h3><span class="mask"><span>the brief</span></span></h3><p><span class="mask"><span>meeting with my client to hear their vision and needs for their brand.</span></span></p></div>
-      </li>
-      <li>
-        <span class="num"><span class="mask"><span>02</span></span></span>
-        <div><h3><span class="mask"><span>the vision</span></span></h3><p><span class="mask"><span>brainstorming ideas and directions, mood boards, and messy sketches drive this step.</span></span></p></div>
-      </li>
-      <li>
-        <span class="num"><span class="mask"><span>03</span></span></span>
-        <div><h3><span class="mask"><span>the making</span></span></h3><p><span class="mask"><span>find the one that sticks and begin to build it up and give it a unique and memorable identity.</span></span></p></div>
-      </li>
-      <li>
-        <span class="num"><span class="mask"><span>04</span></span></span>
-        <div><h3><span class="mask"><span>the product</span></span></h3><p><span class="mask"><span>finally, a polished, functional design that looks beautiful and works seamlessly in the real world.</span></span></p></div>
-      </li>
-    </ol>
-  </section>
+  <!-- ============ WHERE DESIGN MEETS FUNCTION ============ -->
+  <section class="purpose" data-reveal>
+    <h2 class="statement" aria-label="Where design meets function."><span class="mask"><span aria-hidden="true">Where design meets <span class="typed" data-words="function|quality|intention|problem-solving|usability|strategy|meaning">function</span><span class="caret"></span>.</span></span></h2>
+    <p class="purpose-note"><span class="mask"><span>These are just some of my favorite<br>projects I’ve done recently.</span></span></p>
 
-  <!-- ============ GRID (blank mockups for now) ============ -->
-  <section class="grid" aria-label="More work">
-    <figure class="mock"></figure>
-    <figure class="mock"></figure>
-    <figure class="mock"></figure>
-    <figure class="mock"></figure>
-    <figure class="mock"></figure>
-    <p class="grid-mark" aria-hidden="true">mb.</p>
+    <div class="cards">
+      <figure class="mock"></figure>
+      <figure class="mock"></figure>
+      <figure class="mock"></figure>
+      <figure class="mock"></figure>
+    </div>
   </section>
 
   <a class="to-top" href="#top">
@@ -90,87 +70,11 @@
 </main>
 
 <footer class="footer" id="connect">
-  <p class="logo">mb.</p>
+  <a class="logo" href="#top" aria-label="Back to the top of the home page">mb.</a>
   <p class="tagline">because every design deserves a bow on top.</p>
 </footer>
 
-<script>
-  // Swipe-up reveals: hero on load, process section when it scrolls into view
-  (function () {
-    var hero = document.querySelector('.hero');
-    var start = function () { hero.classList.add('is-in'); };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(start); });
-    setTimeout(start, 1500); // fallback if fonts are slow
-
-    var proc = document.querySelector('.process');
-    if (!('IntersectionObserver' in window)) { proc.classList.add('is-in'); return; }
-    var io = new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting) { proc.classList.add('is-in'); io.disconnect(); }
-    }, { threshold: 0.25 });
-    io.observe(proc);
-  })();
-
-  // Typewriter on the last word of "Where design meets ___."
-  (function () {
-    var el = document.querySelector('.process .typed');
-    var caret = document.querySelector('.process .caret');
-    var words = el.dataset.words.split('|');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var w = 0;
-    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    async function erase() {
-      caret.classList.add('busy');
-      while (el.textContent.length) { el.textContent = el.textContent.slice(0, -1); await wait(55); }
-      caret.classList.remove('busy');
-    }
-    async function type(word) {
-      caret.classList.add('busy');
-      for (var i = 1; i <= word.length; i++) { el.textContent = word.slice(0, i); await wait(95); }
-      caret.classList.remove('busy');
-    }
-    async function loop() {
-      while (true) {
-        await wait(2200);          // hold the current word
-        await erase();
-        await wait(350);
-        w = (w + 1) % words.length;
-        await type(words[w]);
-      }
-    }
-    // start once the heading has swiped in
-    var proc = document.querySelector('.process');
-    var mo = new MutationObserver(function () {
-      if (proc.classList.contains('is-in')) { mo.disconnect(); setTimeout(loop, 800); }
-    });
-    if (proc.classList.contains('is-in')) setTimeout(loop, 800);
-    else mo.observe(proc, { attributes: true, attributeFilter: ['class'] });
-  })();
-
-  // Endless scrolling row that eases to a slow crawl while the cursor is over it
-  (function () {
-    var track = document.querySelector('.strip .track');
-    var clone = track.querySelector('.set').cloneNode(true);
-    clone.setAttribute('aria-hidden', 'true');
-    track.appendChild(clone);
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var strip = document.querySelector('.strip');
-    var BASE = 70;            // pixels per second
-    var SLOW = BASE * 0.25;   // speed while hovering
-    var speed = BASE, target = BASE, x = 0, last = performance.now();
-    strip.addEventListener('mouseenter', function () { target = SLOW; });
-    strip.addEventListener('mouseleave', function () { target = BASE; });
-    function frame(now) {
-      var dt = Math.min((now - last) / 1000, 0.05); last = now;
-      speed += (target - speed) * Math.min(dt * 3, 1);
-      x -= speed * dt;
-      var half = track.scrollWidth / 2;
-      if (-x >= half) x += half;
-      track.style.transform = 'translate3d(' + x + 'px,0,0)';
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  })();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
