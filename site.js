@@ -240,3 +240,29 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     });
   });
 })();
+
+// About page: after it loads, gently glide down so the first block
+// (Meet the Designer, the name/specialty/age card and the polaroid) sits centred on screen
+(function () {
+  var polaroid = document.querySelector('.about-top .polaroid');
+  if (!polaroid || location.hash) return;
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (window.scrollY > 10) return;                       // they've already started scrolling
+      // centre on the polaroid's resting position (layout box, so its drop-in animation doesn't skew it)
+      var box = document.querySelector('.about-top').getBoundingClientRect();
+      var mid = window.scrollY + box.top + polaroid.offsetTop + polaroid.offsetHeight / 2;
+      var y = mid - window.innerHeight / 2;
+      if (y <= 4) return;
+      // slow, gentle ease-in-out so it feels like the page settles into place
+      var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+      if (lenis) { lenis.scrollTo(y, { duration: 1.8, easing: ease }); return; }
+      var from = window.scrollY, start = performance.now(), dur = 1800;
+      (function step(now) {
+        var t = Math.min(1, (now - start) / dur);
+        window.scrollTo({ top: from + (y - from) * ease(t), behavior: 'instant' });
+        if (t < 1) requestAnimationFrame(step);
+      })(start);
+    }, 250);
+  });
+})();

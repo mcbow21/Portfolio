@@ -107,14 +107,14 @@ a { color: inherit; text-decoration: none; }
 .track { display: flex; width: max-content; will-change: transform; }
 .set {
   display: flex;
-  gap: calc(71 * var(--px));
-  padding-right: calc(71 * var(--px));
+  gap: calc(44 * var(--px));
+  padding-right: calc(44 * var(--px));
 }
 .strip .mock {
   flex: none;
   position: relative;
-  width: calc(393 * var(--px));
-  height: calc(468 * var(--px));
+  width: calc(432 * var(--px));     /* ~10% bigger than the original 393 × 468 */
+  height: calc(515 * var(--px));
   border-radius: calc(30 * var(--px));
   transition: transform .6s var(--ease), box-shadow .6s ease;
 }
@@ -216,7 +216,7 @@ a { color: inherit; text-decoration: none; }
    ========================================================= */
 .about-top {
   position: relative;
-  height: calc(1599 * var(--px));
+  height: calc(1583 * var(--px));
   background: var(--bg-2);
 }
 /* everything in the bio is laid out at full design size, then shrunk to 85%
@@ -225,14 +225,14 @@ a { color: inherit; text-decoration: none; }
 .bio > * { position: absolute; }
 .about-top > .nav { position: relative; z-index: 1; }
 
-.meet { left: calc(152 * var(--px)); top: calc(357 * var(--px)); line-height: 1; }
+.meet { left: calc(152 * var(--px)); top: calc(308 * var(--px)); line-height: 1; }
 .meet .l1 { font-size: calc(90 * var(--px)); font-style: italic; }
 .meet .l2 { font-size: calc(120 * var(--px)); margin-top: calc(-12 * var(--px)); }
 
 /* fill-in-the-blank cards */
 .facts { border: 1px solid var(--brown); }
-.facts.one { left: calc(153 * var(--px)); top: calc(619 * var(--px)); width: calc(395 * var(--px)); }
-.facts.two { left: calc(153 * var(--px)); top: calc(1063 * var(--px)); width: calc(913 * var(--px)); }
+.facts.one { left: calc(153 * var(--px)); top: calc(570 * var(--px)); width: calc(395 * var(--px)); }
+.facts.two { left: calc(153 * var(--px)); top: calc(1016 * var(--px)); width: calc(913 * var(--px)); }
 .facts > div {
   position: relative;
   height: calc(111 * var(--px));
@@ -241,7 +241,7 @@ a { color: inherit; text-decoration: none; }
 .facts > div + div { border-top: 1px solid var(--brown); }
 .facts dt {
   position: absolute; left: calc(10 * var(--px)); top: calc(8 * var(--px));
-  font-size: calc(13 * var(--px));
+  font-size: calc(15 * var(--px)); font-weight: 500;
   text-transform: uppercase;
 }
 /* handwritten answers: lifted from the Figma design (Figma Hand) as images,
@@ -284,8 +284,14 @@ a { color: inherit; text-decoration: none; }
 .polaroid:hover + .clip { transform: translateY(-8px); }
 
 /* ---------- SKILLS ---------- */
-.skills { padding-top: calc(80 * var(--px)); text-align: center; }
-.skills-title { font-size: calc(30 * var(--px)); text-transform: uppercase; }
+/* a thin rule (as wide as the menu line) separates Process from Skills */
+.skills {
+  margin: calc(99 * var(--px)) var(--edge) 0;
+  border-top: 1px solid var(--brown);
+  padding-top: calc(82 * var(--px));
+  text-align: center;
+}
+.skills-title { font-family: var(--serif); letter-spacing: var(--tight); font-size: calc(60 * var(--px)); line-height: 1; }
 
 /* three underlined tabs; hovering one grows it and opens its list underneath */
 .skill-tabs {
@@ -293,14 +299,14 @@ a { color: inherit; text-decoration: none; }
   grid-template-columns: repeat(3, calc(96 * var(--px)));
   column-gap: calc(84.6 * var(--px));
   justify-content: center;
-  margin-top: calc(60 * var(--px));
+  margin-top: calc(98 * var(--px));
 }
 .skill-tab {
   grid-row: 1;
   position: relative;
-  background: none; border: 0; color: inherit; padding: 0 0 calc(10 * var(--px));
-  font-family: var(--serif); letter-spacing: var(--tight);
-  font-size: calc(40 * var(--px)); line-height: 1;
+  background: none; border: 0; color: inherit; padding: 0 0 calc(16 * var(--px));
+  font-family: var(--sans);
+  font-size: calc(26 * var(--px)); line-height: 1;
   transition: opacity .4s ease;
 }
 .skill-tab span { display: inline-block; transform-origin: 50% 100%; transition: transform .6s var(--ease); }
@@ -319,8 +325,8 @@ a { color: inherit; text-decoration: none; }
 .skill-panel p {
   overflow: hidden; min-height: 0;
   padding-top: calc(36 * var(--px));
-  font-size: calc(22 * var(--px)); line-height: 1.35;
-  text-align: justify; text-align-last: center;
+  font-size: calc(22 * var(--px)); line-height: calc(25 * var(--px));
+  text-align: center;
   opacity: 0; translate: 0 calc(-10 * var(--px));
   transition: opacity .35s ease, translate .6s var(--ease);
 }
@@ -340,7 +346,7 @@ a { color: inherit; text-decoration: none; }
 .skill-tabs:has(.panel-design:hover) .tab-design, .skill-tabs:has(.panel-soft:hover) .tab-soft, .skill-tabs:has(.panel-tools:hover) .tab-tools { opacity: 1; }
 
 /* process on the about page */
-.about-process { margin-top: calc(78 * var(--px)); }
+.about-process { margin-top: calc(76 * var(--px)); }
 /* serif title-case heading, no outlined box; numbers hang to the left, right-aligned */
 .about-process .eyebrow {
   text-align: left; margin-top: 0;
@@ -356,14 +362,14 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- SERVICES ---------- */
 .services {
-  margin-top: calc(136 * var(--px));
+  margin-top: calc(167 * var(--px));
   background: var(--brown);
   color: var(--cream);
   border-radius: calc(77 * var(--px));
   padding: calc(66 * var(--px)) 0 calc(139 * var(--px));
   text-align: center;
 }
-.services-title { font-size: calc(25 * var(--px)); font-weight: 400; }
+.services-title { font-size: calc(25 * var(--px)); font-weight: 600; }
 /* thin light lines above, between and below the three services */
 .services ol {
   list-style: none;
@@ -399,7 +405,7 @@ a { color: inherit; text-decoration: none; }
    turns, then grows downward (keyframes below) */
 .services .go {
   --closedL: calc(100% - 93 * var(--px)); --closedT: calc(87 * var(--px)); --closedW: calc(60 * var(--px));
-  --openL: calc(100% - 45 * var(--px));   --openT: calc(60 * var(--px));   --openW: calc(392 * var(--px));
+  --openL: calc(100% - 45 * var(--px));   --openT: calc(60 * var(--px));   --openW: calc(420 * var(--px));
   position: absolute;
   left: var(--closedL); top: var(--closedT); width: var(--closedW);
   height: calc(24 * var(--px)); margin-top: calc(-12 * var(--px));
@@ -449,9 +455,9 @@ a { color: inherit; text-decoration: none; }
 .svc-inner {
   overflow: hidden; min-height: 0;
   display: grid;
-  grid-template-columns: calc(600 * var(--px)) calc(380 * var(--px));
+  grid-template-columns: calc(680 * var(--px)) calc(400 * var(--px));   /* wide enough that each bullet stays on one line at 22px */
   grid-template-areas: "head ." "list about";
-  column-gap: calc(67 * var(--px));
+  column-gap: calc(40 * var(--px));
   align-items: start;
   padding: 0 0 0 calc(67 * var(--px));
   text-align: left;
@@ -471,11 +477,11 @@ a { color: inherit; text-decoration: none; }
 .svc-time { font-size: calc(24 * var(--px)); }
 .svc-included ul {
   list-style: none;
-  font-size: calc(19 * var(--px)); line-height: 1.28;
+  font-size: calc(22 * var(--px)); line-height: calc(25 * var(--px));
 }
 .svc-included li { position: relative; padding-left: calc(30 * var(--px)); }
 .svc-included li::before { content: "•"; position: absolute; left: calc(14 * var(--px)); }
-.svc-about p { font-size: calc(19 * var(--px)); line-height: 1.28; }
+.svc-about p { font-size: calc(22 * var(--px)); line-height: calc(25 * var(--px)); }
 .svc-about .svc-time { margin-top: calc(26 * var(--px)); font-size: calc(24 * var(--px)); }
 
 /* ---------- WHAT'S NEXT ---------- */
@@ -501,7 +507,7 @@ a { color: inherit; text-decoration: none; }
   font-size: calc(25 * var(--px));
   transition: background-color .4s ease, color .4s ease;
 }
-.next-links a span:first-child { text-transform: uppercase; }
+.next-links a span:first-child { text-transform: uppercase; font-weight: 600; }
 .next-links a span:last-child { transition: transform .5s var(--ease); }
 .next-links a:hover { background: var(--brown); color: var(--cream); }
 .next-links a:hover span:last-child { transform: translateX(calc(-8 * var(--px))); }
@@ -511,7 +517,7 @@ a { color: inherit; text-decoration: none; }
    ========================================================= */
 .process {
   width: calc(950 * var(--px));
-  margin-left: calc(257 * var(--px));   /* centres the block, including the hanging numbers */
+  margin-left: calc(249 * var(--px));   /* centres the block, including the hanging numbers */
 }
 .eyebrow { font-size: calc(27 * var(--px)); }
 
@@ -654,10 +660,10 @@ html.lenis, html.lenis body { height: auto; }
   .facts dt { font-size: 10px; }
   .facts dd img { position: static; display: block; max-width: 100%; height: calc(var(--h) * .62px); }
 
-  .skills { margin: 0 16px; padding-top: 60px; }
-  .skills-title { font-size: 14px; }
+  .skills { margin: 48px 16px 0; padding-top: 40px; }
+  .skills-title { font-size: 32px; }
   .skill-tabs { grid-template-columns: repeat(3, auto); column-gap: 28px; margin-top: 40px; }
-  .skill-tab { font-size: 26px; }
+  .skill-tab { font-size: 16px; }
   .skill-panel { width: calc(100vw - 48px); }
   .skill-panel p { font-size: 14px; }
   .next { height: auto; padding: 60px 16px 0; }
