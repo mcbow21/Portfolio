@@ -219,25 +219,20 @@ a { color: inherit; text-decoration: none; }
   height: calc(1599 * var(--px));
   background: var(--bg-2);
 }
-.about-top > * { position: absolute; }
+/* everything in the bio is laid out at full design size, then shrunk to 85%
+   toward the centre and up toward the menu so it feels less sprawling */
+.bio { position: absolute; inset: 0; }
+.bio > * { position: absolute; }
 .about-top > .nav { position: relative; z-index: 1; }
-/* embossed floral texture behind the bio at 10% */
-.about-top::before {
-  content: ""; position: absolute; inset: 0;
-  /* a mirrored 2x2 tile, shown at half its pixel size so it stays crisp on sharp screens */
-  background: url("assets/about/floral.jpg") center top / 819px auto repeat;
-  opacity: .1;
-  pointer-events: none;
-}
 
-.meet { left: calc(152 * var(--px)); top: calc(359 * var(--px)); line-height: 1; }
+.meet { left: calc(152 * var(--px)); top: calc(357 * var(--px)); line-height: 1; }
 .meet .l1 { font-size: calc(90 * var(--px)); font-style: italic; }
 .meet .l2 { font-size: calc(120 * var(--px)); margin-top: calc(-12 * var(--px)); }
 
 /* fill-in-the-blank cards */
 .facts { border: 1px solid var(--brown); }
-.facts.one { left: calc(153 * var(--px)); top: calc(622 * var(--px)); width: calc(477 * var(--px)); }
-.facts.two { left: calc(154 * var(--px)); top: calc(1066 * var(--px)); width: calc(1030 * var(--px)); }
+.facts.one { left: calc(153 * var(--px)); top: calc(619 * var(--px)); width: calc(395 * var(--px)); }
+.facts.two { left: calc(153 * var(--px)); top: calc(1063 * var(--px)); width: calc(913 * var(--px)); }
 .facts > div {
   position: relative;
   height: calc(111 * var(--px));
@@ -268,7 +263,7 @@ a { color: inherit; text-decoration: none; }
 
 /* polaroid */
 .polaroid {
-  left: calc(785 * var(--px)); top: calc(239 * var(--px));
+  left: calc(786 * var(--px)); top: calc(235 * var(--px));
   width: calc(477 * var(--px)); height: calc(682 * var(--px));
   padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(115 * var(--px));   /* slimmer border, classic deeper bottom */
   background: #fff;
@@ -281,7 +276,7 @@ a { color: inherit; text-decoration: none; }
   transform: scale(1.2); transform-origin: 30% 55%; }
 .polaroid:hover { transform: rotate(5deg) translateY(-8px); box-shadow: 0 calc(18 * var(--px)) calc(34 * var(--px)) rgba(0, 0, 0, .2); }
 .clip {
-  left: calc(1136 * var(--px)); top: calc(262 * var(--px));
+  left: calc(1137 * var(--px)); top: calc(258 * var(--px));
   height: calc(231 * var(--px)); width: auto;
   pointer-events: none;
   transition: transform .8s var(--ease);
@@ -346,8 +341,18 @@ a { color: inherit; text-decoration: none; }
 
 /* process on the about page */
 .about-process { margin-top: calc(78 * var(--px)); }
-.about-process .eyebrow { text-align: left; margin-top: 0; font-size: calc(30 * var(--px)); font-weight: 400; }
-.about-process .steps { margin-top: calc(30 * var(--px)); }
+/* serif title-case heading, no outlined box; numbers hang to the left, right-aligned */
+.about-process .eyebrow {
+  text-align: left; margin-top: 0;
+  font-family: var(--serif); font-weight: 400; letter-spacing: var(--tight); text-transform: none;
+  font-size: calc(60 * var(--px)); line-height: 1;
+}
+.about-process .steps {
+  margin: calc(54 * var(--px)) 0 0 calc(-24 * var(--px));
+  grid-template-columns: calc(516.7 * var(--px)) 1fr;
+  padding: 0; border: 0;
+}
+.about-process .num { width: calc(75 * var(--px)); margin-right: calc(36 * var(--px)); text-align: right; }
 
 /* ---------- SERVICES ---------- */
 .services {
@@ -505,8 +510,8 @@ a { color: inherit; text-decoration: none; }
    PROCESS (about page)
    ========================================================= */
 .process {
-  width: calc(1066 * var(--px));
-  margin-left: calc(187 * var(--px));
+  width: calc(950 * var(--px));
+  margin-left: calc(257 * var(--px));   /* centres the block, including the hanging numbers */
 }
 .eyebrow { font-size: calc(27 * var(--px)); }
 
@@ -639,7 +644,8 @@ html.lenis, html.lenis body { height: auto; }
   .to-top { font-size: 18px; }
 
   .about-top { height: auto; padding-bottom: 48px; }
-  .about-top > * { position: static; }
+  .bio { position: static; transform: none; }
+  .bio > * { position: static; }
   .meet { margin: 48px 16px 0; }
   .polaroid { display: block; width: 72%; height: auto; aspect-ratio: 477 / 682; margin: 40px auto 0; }
   .clip { display: none; }
