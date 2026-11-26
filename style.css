@@ -908,7 +908,7 @@ html.lenis, html.lenis body { height: auto; }
 .case-banff .step-brief figure { height: calc(789 * var(--px)); }
 /* Banff 03: the Fairmont sits in a sage box; the elk, moose and sheep spill over its bottom edge like cutouts.
    Positions are in the 882-wide work units, like every other step */
-.illus { position: relative; height: calc(1400 * var(--px)); }
+.illus { position: relative; height: calc(1384 * var(--px)); }
 .illus-box {
   position: relative; height: calc(789 * var(--px)); background: #B2C2BA; overflow: hidden;
   border-radius: calc(30 * var(--px) / var(--work));
@@ -928,7 +928,7 @@ html.lenis, html.lenis body { height: auto; }
 .illus-animal:hover, .illus-animal:focus-visible { scale: 1.06; }
 .illus-animal.dragging { cursor: grabbing; scale: 1.08; z-index: 3; filter: drop-shadow(0 14px 18px rgba(46,40,36,.25)); }
 /* Banff 04: the 3D fold-out poster sits beside the text (drawn at real size, not zoomed, so the canvas maps 1:1) */
-.case-step > .fold { zoom: 1; width: calc(700 * var(--px)); display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
+.case-step > .fold { zoom: 1; width: calc(700 * var(--px)); margin-left: calc(-52.5 * var(--px)); display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
 .fold-view { position: relative; height: calc(640 * var(--px)); }
 .fold-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline: none;
   filter: drop-shadow(0 18px 20px rgba(46, 40, 36, .22)); }
