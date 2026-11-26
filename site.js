@@ -60,11 +60,10 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   if (location.hash === '#work') window.addEventListener('load', function () { setTimeout(function () { centre(false); }, 50); });
 })();
 
-// Typewriter on the last word of "Where design meets ___."
-(function () {
-  var el = document.querySelector('.typed');
-  if (!el) return;
-  var caret = document.querySelector('.caret');
+// Typewriter: the word in a .typed span is erased and retyped from its list
+// ("Where design meets ___." on the home page, "Just a really ___ girl." on About)
+document.querySelectorAll('.typed').forEach(function (el) {
+  var caret = el.nextElementSibling && el.nextElementSibling.classList.contains('caret') ? el.nextElementSibling : document.createElement('span');
   var words = el.dataset.words.split('|');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var w = 0;
@@ -88,14 +87,14 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
       await type(words[w]);
     }
   }
-  // start once the heading has swiped in
+  // start once the line has swiped in
   var sec = el.closest('[data-reveal]');
+  if (!sec || sec.classList.contains('is-in')) { setTimeout(loop, 800); return; }
   var mo = new MutationObserver(function () {
     if (sec.classList.contains('is-in')) { mo.disconnect(); setTimeout(loop, 800); }
   });
-  if (sec.classList.contains('is-in')) setTimeout(loop, 800);
-  else mo.observe(sec, { attributes: true, attributeFilter: ['class'] });
-})();
+  mo.observe(sec, { attributes: true, attributeFilter: ['class'] });
+});
 
 // Endless scrolling row that eases to a slow crawl while the cursor is over it
 (function () {
@@ -185,7 +184,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   document.documentElement.classList.add('has-dot');
 
   var x = -100, y = -100, cx = x, cy = y;
-  var CLICKABLE = 'a, button, [role="button"], .steps li, .skill-list li, .mock, .polaroid';
+  var CLICKABLE = 'a, button, [role="button"], .steps li, .skill-list li, .mock, .polaroid, .gleaf';
   window.addEventListener('mousemove', function (e) {
     x = e.clientX; y = e.clientY;
     if (!dot.classList.contains('on')) { cx = x; cy = y; dot.classList.add('on'); }
@@ -193,7 +192,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   document.addEventListener('mouseover', function (e) {
     var t = e.target;
     dot.classList.toggle('big', !!(t.closest && t.closest(CLICKABLE)));
-    dot.classList.toggle('light', !!(t.closest && t.closest('.services, .footer')));
+    dot.classList.toggle('light', !!(t.closest && t.closest('.services, .footer, .lightbox')));
   });
   document.addEventListener('mouseleave', function () { dot.classList.remove('on'); });
   window.addEventListener('blur', function () { dot.classList.remove('on'); });
@@ -241,16 +240,17 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   });
 })();
 
-// About page: after it loads, gently glide down so the first block
-// (Meet the Designer, the name/specialty/age card and the polaroid) sits centred on screen
+// About page and case studies: after it loads, gently glide down so the first block
+// (Meet the Designer + polaroid, or the project title + cover photo) sits centred on screen
 (function () {
-  var polaroid = document.querySelector('.about-top .polaroid');
+  // About: the polaroid · case studies: the cover photo
+  var polaroid = document.querySelector('.about-top .polaroid, .case-hero .case-cover');
   if (!polaroid || location.hash) return;
   window.addEventListener('load', function () {
     setTimeout(function () {
       if (window.scrollY > 10) return;                       // they've already started scrolling
       // centre on the polaroid's resting position (layout box, so its drop-in animation doesn't skew it)
-      var box = document.querySelector('.about-top').getBoundingClientRect();
+      var box = polaroid.offsetParent.getBoundingClientRect();
       var mid = window.scrollY + box.top + polaroid.offsetTop + polaroid.offsetHeight / 2;
       var y = mid - window.innerHeight / 2;
       if (y <= 4) return;
@@ -265,4 +265,226 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
       })(start);
     }, 250);
   });
+})();
+
+// ba.be.O brand guidelines: a book whose pages turn on a 3D spine.
+// Click a page, use the arrows under it, swipe, or press the arrow keys while it's focused.
+(function () {
+  var book = document.querySelector('.gbook');
+  if (!book) return;
+  var wrap = book.closest('.gbook-wrap'), stage = wrap.querySelector('.gbook-stage');
+  var PAGES = +book.dataset.pages, base = book.dataset.src, N = PAGES / 2;
+  var prevB = wrap.querySelector('.gprev'), nextB = wrap.querySelector('.gnext');
+  var restart = wrap.querySelector('.grestart'), count = wrap.querySelector('.gcount');
+  var edgeL = book.querySelector('.gedges.l'), edgeR = book.querySelector('.gedges.r');
+  var leaves = [], current = 0, busy = 0, swiped = 0;
+  function src(n) { return base + (n < 10 ? '0' : '') + n + '.jpg'; }
+
+  for (var i = 0; i < N; i++) {
+    var leaf = document.createElement('div');
+    leaf.className = 'gleaf' + (i === 0 ? ' first' : '') + (i === N - 1 ? ' last' : '');
+    leaf.innerHTML =
+      '<div class="gface front"><img src="' + src(2 * i + 1) + '" alt="Brand guidelines page ' + (2 * i + 1) + '" loading="lazy" draggable="false"><div class="lift"></div></div>' +
+      '<div class="gface back"><img src="' + src(2 * i + 2) + '" alt="Brand guidelines page ' + (2 * i + 2) + '" loading="lazy" draggable="false"><div class="lift"></div></div>';
+    leaf.addEventListener('click', function (e) {
+      if (Date.now() - swiped < 400) return;
+      this.classList.contains('flipped') ? prev() : next();
+    });
+    book.appendChild(leaf); leaves.push(leaf);
+  }
+  function turnTime() { return parseFloat(getComputedStyle(book).getPropertyValue('--turn')) * 1000 || 10; }
+  function z() {
+    leaves.forEach(function (l, i) {
+      if (l.classList.contains('turning')) return;
+      l.style.zIndex = l.classList.contains('flipped') ? i + 1 : N - i;
+    });
+  }
+  function turn(leaf, forward) {
+    leaf.classList.add('turning');
+    leaf.style.zIndex = 200 + (busy++);
+    leaf.classList.toggle('flipped', forward);
+    setTimeout(function () { leaf.classList.remove('turning'); busy = Math.max(0, busy - 1); z(); }, turnTime());
+  }
+  function render() {
+    book.classList.toggle('closed-front', current === 0);
+    book.classList.toggle('closed-back', current === N);
+    wrap.classList.toggle('is-closed', current === 0 || current === N);   // controls follow the closed cover
+    var stack = book.offsetWidth * .006;
+    edgeL.style.width = (current / N) * stack + 'px';
+    edgeR.style.width = ((N - current) / N) * stack + 'px';
+    prevB.disabled = current === 0;
+    nextB.disabled = current === N;
+    restart.hidden = current !== N;
+    count.textContent = current === 0 ? 'cover' : current === N ? 'back cover' : (current * 2) + '–' + (current * 2 + 1) + ' / ' + PAGES;
+  }
+  function next() { if (current < N) { turn(leaves[current], true); current++; render(); } }
+  function prev() { if (current > 0) { current--; turn(leaves[current], false); render(); } }
+  nextB.addEventListener('click', next);
+  prevB.addEventListener('click', prev);
+  restart.addEventListener('click', function () {
+    var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (function step() { if (current > 0) { prev(); setTimeout(step, quick ? 0 : 70); } })();
+  });
+  stage.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+  var sx = null;
+  stage.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+  window.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  });
+  window.addEventListener('resize', render);
+  z(); render();
+})();
+
+// ba.be.O vision panels: flip between the light and dark versions every few seconds while on screen
+(function () {
+  var grid = document.querySelector('.step-vision .grid');
+  if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var timer = null;
+  new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) { if (!timer) timer = setInterval(function () { grid.classList.toggle('swap'); }, 2000); }
+    else { clearInterval(timer); timer = null; }
+  }).observe(grid);
+})();
+
+
+// ba.be.O step titles + descriptions: each pair grows slightly as you scroll it up toward the middle of the screen
+(function () {
+  var notes = [].slice.call(document.querySelectorAll('.step-text'));
+  if (!notes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function update() {
+    var vh = window.innerHeight;
+    notes.forEach(function (n) {
+      var r = n.getBoundingClientRect();
+      var t = (vh - (r.top + r.height / 2)) / (vh * .45);     // 0 at the bottom edge, 1 a bit above the middle
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      n.style.setProperty('--grow', (.86 + .14 * (1 - Math.pow(1 - t, 3))).toFixed(3));
+    });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
+// case study steps and About Me: when you stop scrolling near one, it gently settles into the centre of the screen
+(function () {
+  var secs = [].slice.call(document.querySelectorAll('.case .case-step, .about-me'));
+  if (!secs.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var timer = null, settling = false, lastY = window.scrollY;
+  var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+  function settle() {
+    var vh = window.innerHeight, best = null, bestD = Infinity;
+    secs.forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      if (r.height > vh * .96) return;                  // too tall to centre
+      var d = r.top + r.height / 2 - vh / 2;
+      if (Math.abs(d) < Math.abs(bestD)) { bestD = d; best = s; }
+    });
+    if (!best || Math.abs(bestD) < 6 || Math.abs(bestD) > vh * .3) return;
+    settling = true;
+    var y = window.scrollY + bestD;
+    setTimeout(function () { settling = false; }, 1100);   // safety net
+    if (lenis) lenis.scrollTo(y, { duration: .9, easing: ease, onComplete: function () { settling = false; } });
+    else { window.scrollTo({ top: y, behavior: 'smooth' }); setTimeout(function () { settling = false; }, 900); }
+  }
+  window.addEventListener('scroll', function () {
+    if (settling) return;
+    clearTimeout(timer);
+    timer = setTimeout(settle, 160);
+  }, { passive: true });
+  // a fresh wheel or touch from the visitor always wins over a glide in progress
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (settling) { settling = false; if (lenis) lenis.stop(), lenis.start(); } }, { passive: true });
+  });
+})();
+
+// case studies: click a result image to see it larger; arrows / swipe to move through them, Esc or click outside to close
+(function () {
+  var figs = [].slice.call(document.querySelectorAll('.step-result figure'));
+  if (!figs.length) return;
+  var imgs = figs.map(function (f) { return f.querySelector('img'); });
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Larger view');
+  var arrow = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="' + d + '"/></svg>'; };
+  box.innerHTML = '<img alt="">' +
+    '<button class="lb-close" type="button" aria-label="Close">' + arrow('M5 5l14 14M19 5L5 19') + '</button>' +
+    '<button class="lb-prev" type="button" aria-label="Previous image">' + arrow('M15 5l-7 7 7 7') + '</button>' +
+    '<button class="lb-next" type="button" aria-label="Next image">' + arrow('M9 5l7 7-7 7') + '</button>' +
+    '<span class="lb-count"></span>';
+  document.body.appendChild(box);
+  var big = box.querySelector('img'), count = box.querySelector('.lb-count'), at = 0, last = null;
+
+  function show(i) {
+    at = (i + imgs.length) % imgs.length;
+    var src = imgs[at];
+    big.classList.add('swapping');
+    var pre = new Image();
+    pre.onload = pre.onerror = function () { big.src = pre.src; big.alt = src.alt; big.classList.remove('swapping'); };
+    pre.src = src.dataset.full || src.src;
+    count.textContent = (at + 1) + ' / ' + imgs.length;
+  }
+  function open(i, byKey) {
+    last = document.activeElement;
+    show(i);
+    box.classList.add('open');
+    if (lenis) lenis.stop();
+    if (byKey) box.querySelector('.lb-close').focus({ preventScroll: true });   // only move focus for keyboard users, so no ring shows for mouse clicks
+  }
+  function close() {
+    box.classList.remove('open');
+    if (lenis) lenis.start();
+    if (last && last.focus) last.focus({ preventScroll: true });
+  }
+  figs.forEach(function (f, i) {
+    f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'View larger: ' + imgs[i].alt);
+    f.addEventListener('click', function () { open(i); });
+    f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i, true); } });
+  });
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  box.querySelector('.lb-close').addEventListener('click', close);
+  box.querySelector('.lb-prev').addEventListener('click', function () { show(at - 1); });
+  box.querySelector('.lb-next').addEventListener('click', function () { show(at + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') show(at + 1);
+    if (e.key === 'ArrowLeft') show(at - 1);
+  });
+  var sx = null;
+  box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
+  });
+})();
+
+// About Me: moving the mouse over the section leaves a trail of photos of Mia that pop in and fade away
+(function () {
+  var sec = document.querySelector('.about-me');
+  if (!sec || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var srcs = [];
+  for (var i = 1; i <= 13; i++) srcs.push('assets/about/trail/me-' + i + '.jpg');
+  srcs.forEach(function (s) { var im = new Image(); im.src = s; });      // preload so they appear instantly
+  var n = Math.floor(Math.random() * srcs.length), lx = null, ly = null, z = 3;
+  var GAP = 85;                                                        // px of mouse travel between photos
+  sec.addEventListener('mousemove', function (e) {
+    var r = sec.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (lx !== null && Math.hypot(x - lx, y - ly) < GAP) return;
+    lx = x; ly = y;
+    var im = document.createElement('img');
+    im.className = 'trail-pic'; im.alt = ''; im.src = srcs[n]; n = (n + 1) % srcs.length;
+    im.style.left = x + 'px'; im.style.top = y + 'px';
+    im.style.rotate = (Math.random() * 8 - 4).toFixed(1) + 'deg';
+    im.style.zIndex = ++z;
+    sec.appendChild(im);
+    im.addEventListener('animationend', function (ev) { if (ev.animationName === 'trailOut') im.remove(); });
+  });
+  sec.addEventListener('mouseleave', function () { lx = ly = null; });
 })();
