@@ -902,6 +902,9 @@ html.lenis, html.lenis body { height: auto; }
   padding-left: calc(83 * var(--px));
 }
 .case .type-specimen img { width: calc(var(--w) * var(--px)); height: auto; }
+/* each typeface nudges right on hover, the same move as the palette colour names */
+.case .type-specimen img { transition: translate .5s var(--ease); }
+.case .type-specimen img:hover { translate: calc(6 * var(--px)) 0; }
 /* Banff: longer project note, so its column runs wider to clear the title */
 .case-banff .case-info { width: calc(440 * var(--px)); }
 /* Banff: the brief mood board is as tall as the vision palette below it */
