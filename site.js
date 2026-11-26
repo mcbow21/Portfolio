@@ -184,7 +184,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
   document.documentElement.classList.add('has-dot');
 
   var x = -100, y = -100, cx = x, cy = y;
-  var CLICKABLE = 'a, button, [role="button"], .steps li, .skill-list li, .mock, .polaroid, .gleaf';
+  var CLICKABLE = 'a, button, [role="button"], .steps li, .skill-list li, .mock, .polaroid, .gleaf, .fold-gl';
   window.addEventListener('mousemove', function (e) {
     x = e.clientX; y = e.clientY;
     if (!dot.classList.contains('on')) { cx = x; cy = y; dot.classList.add('on'); }
@@ -402,11 +402,43 @@ document.querySelectorAll('.typed').forEach(function (el) {
   });
 })();
 
+// Banff: the illustrated animals can be picked up and dragged around; a plain click (no drag) still opens them large
+(function () {
+  [].forEach.call(document.querySelectorAll('.illus-animal'), function (el) {
+    el.draggable = false;
+    var sx, sy, bx = 0, by = 0, moved = false, down = false;
+    // the work column is drawn zoomed, so screen pixels are divided by that zoom to move the right amount
+    function zoom() { return parseFloat(getComputedStyle(el.parentElement).zoom) || 1; }
+    el.addEventListener('pointerdown', function (e) {
+      down = true; moved = false; sx = e.clientX; sy = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true; el.classList.add('dragging');
+      var z = zoom();
+      el.style.setProperty('--dx', (bx + dx / z) + 'px');
+      el.style.setProperty('--dy', (by + dy / z) + 'px');
+    });
+    function up(e) {
+      if (!down) return;
+      down = false; el.classList.remove('dragging');
+      if (moved) { var z = zoom(); bx += (e.clientX - sx) / z; by += (e.clientY - sy) / z; }
+    }
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    // swallow the click that ends a drag so it doesn't open the large view
+    el.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+  });
+})();
+
 // case studies: click a result image to see it larger; arrows / swipe to move through them, Esc or click outside to close
 (function () {
-  var figs = [].slice.call(document.querySelectorAll('.step-result figure'));
+  var figs = [].slice.call(document.querySelectorAll('.step-result figure, .illus-animal'));
   if (!figs.length) return;
-  var imgs = figs.map(function (f) { return f.querySelector('img'); });
+  var imgs = figs.map(function (f) { return f.tagName === 'IMG' ? f : f.querySelector('img'); });
   var box = document.createElement('div');
   box.className = 'lightbox';
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Larger view');
@@ -424,7 +456,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
     var src = imgs[at];
     big.classList.add('swapping');
     var pre = new Image();
-    pre.onload = pre.onerror = function () { big.src = pre.src; big.alt = src.alt; big.classList.remove('swapping'); };
+    pre.onload = pre.onerror = function () { big.src = pre.src; big.alt = src.alt; big.classList.toggle('is-art', /\.svg$/i.test(pre.src)); big.classList.remove('swapping'); };
     pre.src = src.dataset.full || src.src;
     count.textContent = (at + 1) + ' / ' + imgs.length;
   }
