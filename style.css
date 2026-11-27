@@ -1219,8 +1219,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 /* the heading and note stay in view while you work down the form */
 .connect-intro { position: sticky; top: calc(60 * var(--px)); align-self: start; }
-.connect-title { font-family: var(--serif); font-weight: 400; letter-spacing: var(--tight); font-size: calc(128 * var(--px)); line-height: 1; }   /* same size as the project titles; line height 100% */
-.connect-title .mask { padding-bottom: .12em; margin-bottom: -.12em; }
+.connect-title { font-family: var(--serif); font-weight: 400; letter-spacing: var(--tight); font-size: calc(128 * var(--px)); line-height: .72; }   /* same size as the project titles; spacing matched to the design */
+.connect-title .mask { padding: .14em 0 .12em; margin: -.14em 0 -.12em; }   /* room above and below so the tighter lines don’t clip */
 .connect-title .mask + .mask { --d: .12s; }
 .connect-title .it { font-style: italic; }   /* “Let’s” in italic, like “Meet the” */
 .connect-title .mask { padding-right: .12em; margin-right: -.12em; }
