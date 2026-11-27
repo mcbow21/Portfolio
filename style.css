@@ -870,12 +870,17 @@ html.lenis, html.lenis body { height: auto; }
 .step-vision .grid { grid-template-columns: 1fr 1fr; }
 /* 03: palette and type specimen side by side */
 .step-making .grid { grid-template-columns: 1fr 1fr; grid-template-rows: calc(789 * var(--px)); }
+/* 04: an editorial collage. Each photo's spot is set on the figure itself (--a: row / col / row-end / col-end).
+   It spans the whole step (text column included) on 9 columns: the first rows sit beside the description,
+   and once past it the photos run all the way out to the description box's left edge */
+.case-step > .step-result-grid { grid-column: 1 / -1; width: calc(901 * var(--px) / var(--work)); }
+.step-result .step-text { position: relative; z-index: 1; }
 .step-result .grid {
-  display: grid; grid-template-columns: repeat(6, 1fr);
-  column-gap: calc(25 * var(--px)); row-gap: calc(24 * var(--px));
+  display: grid; grid-template-columns: repeat(9, 1fr);
+  grid-auto-rows: calc(60 * var(--px));
+  gap: calc(16 * var(--px));
 }
-.step-result figure { grid-column: span 2; height: calc(374 * var(--px)); }
-.step-result figure.wide { grid-column: span 3; height: calc(300 * var(--px)); }
+.step-result figure { grid-area: var(--a, auto); height: auto; }
 .case .next { margin-top: calc(37 * var(--px)); }
 
 /* logo panels, palette and type specimen are built live so the vector logos stay crisp */
@@ -1156,8 +1161,9 @@ html.lenis, html.lenis body { height: auto; }
   .step-making figure:nth-child(n) { grid-area: auto; }
   .step-making .grid { grid-template-columns: 1fr 1fr; grid-template-areas: none; }
   .step-result .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .step-result figure, .step-result figure.wide { grid-column: auto; height: auto; aspect-ratio: 276 / 374; }
-  .step-result figure.wide { grid-column: 1 / -1; aspect-ratio: 428 / 300; }
+  .step-result .grid { grid-auto-rows: auto; }
+  .case-step > .step-result-grid { width: auto; }
+  .step-result figure { grid-area: auto; aspect-ratio: 276 / 374; }
   .gbook-stage { width: 100%; }
   .gbook-nav, .gbook-wrap.is-closed .gbook-nav { translate: none; }
   .gbook { transform: none; }
@@ -1307,4 +1313,56 @@ html.lenis, html.lenis body { height: auto; }
   .field input[type="text"], .field input[type="email"], .field textarea { font-size: 16px; padding: 12px 14px; border-radius: 8px; }
   .pill span { font-size: 15px; padding: 9px 16px; }
   .connect-send { font-size: 14px; padding: 16px; }
+}
+
+/* ---------- BEHIND THE DESIGN (home) ---------- */
+/* a rounded espresso card: title + note on the left, "More about me" on the right, three photos underneath */
+.behind {
+  position: relative;
+  width: calc(1258 * var(--px)); margin: calc(140 * var(--px)) auto 0;
+  padding: calc(80 * var(--px)) calc(153 * var(--px)) calc(112 * var(--px));
+  background: var(--brown); color: var(--cream);
+  border-radius: calc(110 * var(--px));
+}
+.behind-head { display: flex; align-items: flex-start; }
+.behind-title { font-family: var(--serif); font-weight: 400; letter-spacing: var(--tight); font-size: calc(86 * var(--px)); line-height: .86; }
+.behind-title .mask { padding: .14em .12em .14em 0; margin: -.14em -.12em -.14em 0; }
+.behind-title .it { font-style: italic; }
+.behind-title .mask + .mask { --d: .12s; }
+.behind-head { position: relative; }
+.behind-note { --d: .3s; position: absolute; left: calc(302 * var(--px)); top: calc(118 * var(--px)); font-size: calc(16 * var(--px)); line-height: 1.05; }   /* tucked beside "Design", like the mockup */
+.behind-btn {
+  --d: .35s;
+  margin: calc(37 * var(--px)) 0 0 auto;
+  display: inline-flex; align-items: center; height: calc(76 * var(--px)); padding: 0 calc(42 * var(--px));
+  border-radius: 999px; background: transparent; color: var(--cream); border: 2px solid var(--cream);   /* outlined at rest, fills cream on hover */
+  font-family: var(--sans); font-weight: 500; text-transform: uppercase; font-size: calc(22 * var(--px)); letter-spacing: .01em;
+  transition: background .4s ease, color .4s ease, transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.behind-btn:hover, .behind-btn:focus-visible { background: var(--cream); color: var(--brown); transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 28px rgba(0, 0, 0, .3); }
+.behind-photos { display: flex; justify-content: space-between; margin-top: calc(72 * var(--px)); }
+.behind-photos figure {
+  width: calc(230 * var(--px)); height: calc(327 * var(--px));
+  border-radius: calc(26 * var(--px)); overflow: hidden;
+  transition: transform .6s var(--ease);
+}
+.behind-photos figure:nth-child(2) { translate: 0 calc(-9 * var(--px)); --d: .1s; }
+.behind-photos figure:nth-child(3) { --d: .2s; }
+.behind-photos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.behind-photos figure:hover { transform: translateY(-6px); }
+/* raised like the carousel cards: the same three-layer soft shadow, deepened so it reads on the espresso card */
+.behind-photos figure {
+  box-shadow: 0 0 0 1px rgba(254, 250, 235, .22), 0 1px 2px rgba(0, 0, 0, .35), 0 8px 18px rgba(0, 0, 0, .38), 0 24px 44px rgba(0, 0, 0, .34);   /* faint cream outline lifts them off the dark card */
+  transition: transform .6s var(--ease), box-shadow .6s ease;
+}
+.behind-photos figure:hover { box-shadow: 0 0 0 1px rgba(254, 250, 235, .32), 0 2px 4px rgba(0, 0, 0, .35), 0 26px 50px rgba(0, 0, 0, .45); }
+.behind-photos figure:hover img { transform: scale(1.04); }
+@media (max-width: 700px) {
+  .behind { width: auto; margin: 72px 16px 0; padding: 40px 24px 32px; border-radius: 36px; }
+  .behind-head { flex-wrap: wrap; }
+  .behind-title { font-size: 48px; }
+  .behind-note { font-size: 12px; left: 170px; top: 50px; }
+  .behind-btn { margin: 24px 0 0; height: 44px; padding: 0 22px; font-size: 13px; }
+  .behind-photos { gap: 10px; margin-top: 28px; }
+  .behind-photos figure { width: auto; flex: 1; height: auto; aspect-ratio: 230 / 327; border-radius: 14px; }
 }
