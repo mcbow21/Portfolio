@@ -18,8 +18,8 @@
 
 <header class="nav">
   <a href="about.html" data-text="About">About</a>
-  <a href="index.html" aria-current="page" data-text="Work">Work</a>
-  <a href="#connect" data-text="Connect">Connect</a>
+  <a href="index.html" aria-current="page" data-text="Home">Home</a>
+  <a href="connect.html" data-text="Connect">Connect</a>
 </header>
 
 <main class="case">
@@ -139,26 +139,23 @@
     </ul>
   </section>
 
-  <!-- project footer: same on every case study; point "next project" at the next case study once it exists -->
-  <div class="case-end">
-  <a class="to-top" href="#top">
-      <svg class="arrow" viewBox="0 0 28 60" aria-hidden="true"><path d="M14 60V2M2 14L14 2l12 12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
-      back to top
-    </a>
-    <a class="next-project" href="banff.html">
-      <svg class="arrow" viewBox="0 0 60 28" aria-hidden="true"><path d="M0 14h58M46 2l12 12-12 12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
-      next project
-    </a>
-  </div>
 </main>
 
 <footer class="footer" id="connect">
-  <a class="logo" href="index.html" aria-label="Go to the home page">mb.</a>
-  <nav class="foot-nav" aria-label="Footer">
-    <a href="about.html">About</a>
-    <a href="index.html">Work</a>
-    <a href="mailto:miabowmandesign@gmail.com">Connect</a>
-  </nav>
+  <div class="foot-bar">
+    <div class="foot-left">
+      <a class="foot-top" href="#top" data-text="Back to top">Back to top</a>
+      <a class="foot-top" href="banff.html" data-text="Next project">Next project</a>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="about.html" data-text="About">About</a>
+      <a href="index.html" aria-current="page" data-text="Home">Home</a>
+      <a href="connect.html" data-text="Connect">Connect</a>
+    </nav>
+  </div>
+  <div class="foot-band">
+    <a class="logo" href="index.html" aria-label="Go to the home page">mb.</a>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>

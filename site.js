@@ -192,7 +192,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
   document.addEventListener('mouseover', function (e) {
     var t = e.target;
     dot.classList.toggle('big', !!(t.closest && t.closest(CLICKABLE)));
-    dot.classList.toggle('light', !!(t.closest && t.closest('.services, .footer, .lightbox')));
+    dot.classList.toggle('light', !!(t.closest && t.closest('.services, .foot-band, .lightbox')));
   });
   document.addEventListener('mouseleave', function () { dot.classList.remove('on'); });
   window.addEventListener('blur', function () { dot.classList.remove('on'); });
@@ -243,8 +243,8 @@ document.querySelectorAll('.typed').forEach(function (el) {
 // About page and case studies: after it loads, gently glide down so the first block
 // (Meet the Designer + polaroid, or the project title + cover photo) sits centred on screen
 (function () {
-  // About: the polaroid · case studies: the cover photo
-  var polaroid = document.querySelector('.about-top .polaroid, .case-hero .case-cover');
+  // About: the polaroid · case studies: the cover photo · Connect: Let's Connect! and its note
+  var polaroid = document.querySelector('.about-top .polaroid, .case-hero .case-cover, .connect-intro');
   if (!polaroid || location.hash) return;
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -253,6 +253,8 @@ document.querySelectorAll('.typed').forEach(function (el) {
       var box = polaroid.offsetParent.getBoundingClientRect();
       var mid = window.scrollY + box.top + polaroid.offsetTop + polaroid.offsetHeight / 2;
       var y = mid - window.innerHeight / 2;
+      // Connect: glide down until "Let's Connect!" sits near the top (where it then stays as you scroll the form)
+      if (polaroid.classList.contains('connect-intro')) y = mid - polaroid.offsetHeight / 2 - parseFloat(getComputedStyle(polaroid).top);
       if (y <= 4) return;
       // slow, gentle ease-in-out so it feels like the page settles into place
       var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -519,4 +521,80 @@ document.querySelectorAll('.typed').forEach(function (el) {
     im.addEventListener('animationend', function (ev) { if (ev.animationName === 'trailOut') im.remove(); });
   });
   sec.addEventListener('mouseleave', function () { lx = ly = null; });
+})();
+
+// Connect form: checks each required answer when you leave its field (errors clear as soon as it's fixed),
+// then opens an email to Mia with every answer filled in
+(function () {
+  var form = document.getElementById('connect-form');
+  if (!form) return;
+  var note = document.getElementById('connect-note');
+  var filled = function (id) { return function () { return document.getElementById(id).value.trim().length > 0; }; };
+  var boxes = form.querySelectorAll('input[name="Services"]');
+  // every question is required except "anything else"; the "something else" box only when it's showing
+  var checks = {
+    'f-name': filled('f-name'),
+    'f-email': function () { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('f-email').value.trim()); },
+    'f-location': filled('f-location'),
+    'f-brand': filled('f-brand'),
+    'f-about': filled('f-about'),
+    'f-services': function () { return [].some.call(boxes, function (b) { return b.checked; }); },
+    'f-other': function () { return document.getElementById('f-other-wrap').hidden || filled('f-other')(); },
+    'f-goals': filled('f-goals'),
+    'f-timeline': filled('f-timeline'),
+    'f-why': filled('f-why'),
+    'f-found': filled('f-found')
+  };
+  function target(id) { return id === 'f-services' ? boxes[0] : document.getElementById(id); }
+  function check(id, show) {
+    var ok = checks[id](), el = target(id), err = document.getElementById(id + '-err');
+    var host = id === 'f-other' ? document.getElementById('f-other-wrap') : el.closest('.field');
+    if (ok || show) {
+      err.hidden = ok;
+      host.classList.toggle('has-error', !ok);
+      var inputs = id === 'f-services' ? [].slice.call(boxes) : [el];
+      inputs.forEach(function (i) {
+        i.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        if (!ok) i.setAttribute('aria-describedby', id + '-err'); else i.removeAttribute('aria-describedby');
+      });
+    }
+    return ok;
+  }
+  Object.keys(checks).forEach(function (id) {
+    if (id === 'f-services') {
+      [].forEach.call(boxes, function (b) { b.addEventListener('change', function () { if (b.getAttribute('aria-invalid') === 'true') check(id, false); }); });
+      return;
+    }
+    var input = document.getElementById(id);
+    input.addEventListener('blur', function () { if (input.value) check(id, true); });
+    input.addEventListener('input', function () { if (input.getAttribute('aria-invalid') === 'true') check(id, false); });
+  });
+  // "Something else" opens a box underneath to describe it
+  var otherToggle = document.getElementById('f-other-toggle'), otherWrap = document.getElementById('f-other-wrap');
+  [].forEach.call(form.querySelectorAll('input[name="Services"]'), function (r) { r.addEventListener('change', function () {
+    otherWrap.hidden = !otherToggle.checked;
+    otherToggle.setAttribute('aria-expanded', otherToggle.checked ? 'true' : 'false');
+    if (otherToggle.checked) document.getElementById('f-other').focus();
+  }); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = Object.keys(checks).filter(function (id) { return !check(id, true); });
+    if (bad.length) { target(bad[0]).focus(); note.textContent = ''; return; }
+    var lines = [], services = [];
+    [].forEach.call(form.elements, function (el) {
+      if (!el.name) return;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        if (lines.indexOf(services) < 0) lines.push(services);   // keeps the services where they sit in the form
+        if (el.checked) services.push(el.value);
+        return;
+      }
+      if (el.closest('[hidden]')) return;
+      if (el.value.trim()) lines.push(el.name + ': ' + el.value.trim());
+    });
+    lines = lines.map(function (l) { return l === services ? (services.length ? 'Services: ' + services.join(', ') : '') : l; }).filter(Boolean);
+    var name = document.getElementById('f-name').value.trim();
+    location.href = 'mailto:miabowmandesign@gmail.com?subject=' + encodeURIComponent('New project inquiry from ' + name) +
+      '&body=' + encodeURIComponent(lines.join('\n\n'));
+    note.textContent = 'Your email app should open with everything filled in. Just press send!';
+  });
 })();

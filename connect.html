@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect | Mia Bowman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..1000&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top">
+
+<!-- ============ LET'S CONNECT ============ -->
+<div class="connect-page">
+  <header class="nav">
+    <a href="about.html" data-text="About">About</a>
+    <a href="index.html" data-text="Home">Home</a>
+    <a href="connect.html" aria-current="page" data-text="Connect">Connect</a>
+  </header>
+
+  <main class="connect" data-reveal>
+    <div class="connect-intro">
+      <h1 class="connect-title"><span class="mask it"><span>Let’s</span></span><span class="mask"><span>Connect!</span></span></h1>
+      <div class="connect-text fade">
+        <p>Fill out this form so I can hear more about what you’re hoping to create and how I can help bring your vision to life.</p>
+        <p>I look forward to speaking with you soon!</p>
+      </div>
+    </div>
+
+    <form class="connect-form fade" id="connect-form" novalidate>
+      <fieldset>
+        <legend>Getting to know you</legend>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="Full Name" type="text" autocomplete="name" required>
+          <p class="field-error" id="f-name-err" hidden>Add your name so I know who I’m talking to.</p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email address</label>
+          <input id="f-email" name="Email Address" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <p class="field-error" id="f-email-err" hidden>Add an email like name@example.com so I can write back.</p>
+        </div>
+        <div class="field">
+          <label for="f-location">Location (city &amp; country)</label>
+          <input id="f-location" name="Location" type="text" autocomplete="address-level2" placeholder="Fayetteville, USA" required>
+          <p class="field-error" id="f-location-err" hidden>Add your city and country.</p>
+        </div>
+        <div class="field">
+          <label for="f-brand">Brand or business name</label>
+          <input id="f-brand" name="Brand or Business Name" type="text" autocomplete="organization" required>
+          <p class="field-error" id="f-brand-err" hidden>Add your brand or business name (a working name is fine).</p>
+        </div>
+        <div class="field">
+          <label for="f-about">Tell me about your brand</label>
+          <textarea id="f-about" name="About the Brand" rows="3" required></textarea>
+          <p class="field-error" id="f-about-err" hidden>Share a little about your brand so I can get a feel for it.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your project</legend>
+        <div class="field">
+          <p class="field-label" id="f-services">What services are you interested in for your brand?</p>
+          <div class="pills" role="group" aria-labelledby="f-services">
+            <label class="pill"><input type="checkbox" name="Services" value="Visual Identity &amp; Branding"><span>Visual Identity &amp; Branding</span></label>
+            <label class="pill"><input type="checkbox" name="Services" value="Rebranding"><span>Rebranding</span></label>
+            <label class="pill"><input type="checkbox" name="Services" value="Website Design"><span>Website Design</span></label>
+            <label class="pill"><input type="checkbox" name="Services" value="Something else" id="f-other-toggle" aria-controls="f-other-wrap" aria-expanded="false"><span>Something else</span></label>
+          </div>
+          <p class="field-error" id="f-services-err" hidden>Pick at least one service (or “Something else”).</p>
+          <div class="field-other" id="f-other-wrap" hidden>
+            <label for="f-other">What else are you looking for?</label>
+            <input id="f-other" name="Something Else" type="text" placeholder="e.g. packaging, social media graphics, a menu" required>
+            <p class="field-error" id="f-other-err" hidden>Tell me what you’re looking for.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-goals">What are your goals for this project?</label>
+          <textarea id="f-goals" name="Goals" rows="3" required></textarea>
+          <p class="field-error" id="f-goals-err" hidden>Share what you’d like this project to achieve.</p>
+        </div>
+        <div class="field">
+          <label for="f-timeline">Do you have a desired deadline or timeline?</label>
+          <input id="f-timeline" name="Deadline or Timeline" type="text" placeholder="e.g. by March, or no rush" required>
+          <p class="field-error" id="f-timeline-err" hidden>Add a rough timeline, even “no rush” works.</p>
+        </div>
+        <div class="field">
+          <label for="f-else">Is there anything else you’d like me to know about your project?</label>
+          <textarea id="f-else" name="Anything Else" rows="3"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>A few more questions</legend>
+        <div class="field">
+          <label for="f-why">What made you interested in working with me?</label>
+          <textarea id="f-why" name="Why Work With Me" rows="2" required></textarea>
+          <p class="field-error" id="f-why-err" hidden>Share what drew you to my work.</p>
+        </div>
+        <div class="field">
+          <label for="f-found">How did you find me?</label>
+          <input id="f-found" name="How They Found Me" type="text" placeholder="e.g. Instagram, a friend, LinkedIn" required>
+          <p class="field-error" id="f-found-err" hidden>Let me know how you found me.</p>
+        </div>
+      </fieldset>
+
+      <button class="connect-send" type="submit">Send to Mia</button>
+      <p class="connect-note" id="connect-note" role="status"></p>
+    </form>
+  </main>
+</div>
+
+<footer class="footer" id="connect">
+  <div class="foot-bar">
+    <a class="foot-top" href="#top" data-text="Back to top">Back to top</a>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="about.html" data-text="About">About</a>
+      <a href="index.html" data-text="Home">Home</a>
+      <a href="connect.html" aria-current="page" data-text="Connect">Connect</a>
+    </nav>
+  </div>
+  <div class="foot-band">
+    <a class="logo" href="index.html" aria-label="Go to the home page">mb.</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

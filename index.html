@@ -19,8 +19,8 @@
 <!-- ============ NAV ============ -->
 <header class="nav">
   <a href="about.html" data-text="About">About</a>
-  <a href="#top" aria-current="page" data-text="Work">Work</a>
-  <a href="#connect" data-text="Connect">Connect</a>
+  <a href="#top" aria-current="page" data-text="Home">Home</a>
+  <a href="connect.html" data-text="Connect">Connect</a>
 </header>
 
 <main>
@@ -30,8 +30,7 @@
     <p class="role" aria-label="Graphic Design, UX/UI Design, Design Systems, Layout, Product Design, Responsive Design, Content Creation"><span class="mask"><span><span class="role-track" aria-hidden="true"><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span></span></span></span></p>
 
     <a class="peek" href="#work">
-      <span>check out my<br>recent work</span>
-      <svg class="arrow" viewBox="0 0 28 60" aria-hidden="true"><path d="M14 0v58M2 46l12 12 12-12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span><span class="mask"><span>check out my<br>recent work</span></span></span>
     </a>
   </section>
 
@@ -72,19 +71,29 @@
     </div>
   </section>
 
-  <a class="to-top" href="#top">
-    <svg class="arrow" viewBox="0 0 28 60" aria-hidden="true"><path d="M14 60V2M2 14L14 2l12 12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
-    back to top
-  </a>
+  <!-- ============ WHAT'S NEXT ============ -->
+  <section class="next" data-reveal>
+    <h2 class="next-title"><span class="mask"><span>Whats<br>next?</span></span></h2>
+    <ul class="next-links">
+      <li class="fade"><a href="mailto:miabowmandesign@gmail.com"><span>Let’s connect</span><span>miabowmandesign@gmail.com</span></a></li>
+      <li class="fade"><a href="https://www.instagram.com/miacbowman/" target="_blank" rel="noopener"><span>Instagram</span><span>@miacbowman</span></a></li>
+      <li class="fade"><a href="https://www.linkedin.com/in/miabowman/" target="_blank" rel="noopener"><span>LinkedIn</span><span>@miabowman</span></a></li>
+    </ul>
+  </section>
 </main>
 
 <footer class="footer" id="connect">
-  <a class="logo" href="#top" aria-label="Back to the top of the home page">mb.</a>
-  <nav class="foot-nav" aria-label="Footer">
-    <a href="about.html">About</a>
-    <a href="index.html">Work</a>
-    <a href="mailto:miabowmandesign@gmail.com">Connect</a>
-  </nav>
+  <div class="foot-bar">
+    <a class="foot-top" href="#top" data-text="Back to top">Back to top</a>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="about.html" data-text="About">About</a>
+      <a href="index.html" aria-current="page" data-text="Home">Home</a>
+      <a href="connect.html" data-text="Connect">Connect</a>
+    </nav>
+  </div>
+  <div class="foot-band">
+    <a class="logo" href="#top" aria-label="Back to the top of the home page">mb.</a>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
