@@ -1346,7 +1346,7 @@ html.lenis, html.lenis body { height: auto; }
   border-radius: calc(26 * var(--px)); overflow: hidden;
   transition: transform .6s var(--ease);
 }
-.behind-photos figure:nth-child(2) { translate: 0 calc(-9 * var(--px)); --d: .1s; }
+.behind-photos figure:nth-child(2) { --d: .1s; }
 .behind-photos figure:nth-child(3) { --d: .2s; }
 .behind-photos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
 .behind-photos figure:hover { transform: translateY(-6px); }
