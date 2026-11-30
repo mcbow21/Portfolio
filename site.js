@@ -503,8 +503,9 @@ document.querySelectorAll('.typed').forEach(function (el) {
   var sec = document.querySelector('.about-me');
   if (!sec || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var srcs = [];
-  for (var i = 1; i <= 13; i++) srcs.push('assets/about/trail/me-' + i + '.jpg');
+  // fixed order so the black & white shots (1, 6, 18, 19) are always spread out, never back to back (even when it loops)
+  var order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 18, 11, 12, 13, 14, 19, 15, 16, 17];
+  var srcs = order.map(function (i) { return 'assets/about/trail/me-' + i + '.jpg'; });
   srcs.forEach(function (s) { var im = new Image(); im.src = s; });      // preload so they appear instantly
   var n = Math.floor(Math.random() * srcs.length), lx = null, ly = null, z = 3;
   var GAP = 85;                                                        // px of mouse travel between photos
