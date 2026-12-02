@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Dinosaur Dig Kit — 3D Box Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { font: 13px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #1c1f24; }
+  #stage { position: fixed; inset: 0; perspective: 2600px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage.dragging { cursor: grabbing; }
+  #world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  .panel { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.front { background-image: url("box.svg?v=2"); background-repeat: no-repeat; }
+  :root {
+    --inside: #c0d2cb;
+    /* paper fibre noise */
+    --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    /* soft blotches in the liner */
+    --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .22 0 0 0 0 .18 0 0 0 .28 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+    /* E-flute medium seen on a cut edge */
+    --flute: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Crect width='10' height='10' fill='%23735a3d'/%3E%3Cpath d='M0 8.6C2.5 8.6 2.5 1.4 5 1.4S7.5 8.6 10 8.6' fill='none' stroke='%23c7a878' stroke-width='1.5'/%3E%3C/svg%3E");
+  }
+  .face.back { background-color: var(--inside); }
+  /* liner texture: fibres, mottling and faint washboarding from the flutes */
+  .face.back::before, .face.front::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .face.back::before {
+    background-image: var(--fibre), var(--mottle),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 2.4px, rgba(255,255,255,.04) 2.4px 5.2px);
+    mix-blend-mode: multiply; opacity: .22;
+  }
+  .face.front::before {
+    background-image: var(--fibre), repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2.4px, rgba(255,255,255,.035) 2.4px 5.2px);
+    mix-blend-mode: soft-light; opacity: .3;
+  }
+  .edge { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+          background: linear-gradient(#0c2332 0 16%, transparent 16% 84%, var(--inside) 84%), var(--flute);
+          background-size: 100% 100%, var(--flute-w, 6px) 100%; }
+  .edge .shade { inset: 0; }
+  .shade { position: absolute; inset: 0; background: #1e1006; opacity: 0; pointer-events: none; } /* warm umber shadows */
+  .gloss { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+           background: linear-gradient(125deg, rgba(255,206,140,.5) 0%, rgba(255,184,112,.28) 50%, rgba(255,170,90,.08) 100%); mix-blend-mode: soft-light; }
+
+  #ui { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; gap: 8px; align-items: center;
+        padding: 8px; border-radius: 12px; background: rgba(255,255,255,.92); border: 1px solid rgba(0,0,0,.08);
+        box-shadow: 0 4px 16px rgba(0,0,0,.08); transition: opacity .2s; }
+  #ui.hidden { opacity: 0; pointer-events: none; }
+  #ui button { font: inherit; border: 1px solid rgba(0,0,0,.12); background: #fff; color: inherit; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  #ui button:hover { background: #f3f3f1; }
+  #ui button.primary { background: #102e43; color: #fff; border-color: #102e43; min-width: 92px; }
+  #ui button.primary:hover { background: #0c2332; }
+  #ui button:focus-visible, #ui input:focus-visible { outline: 2px solid #f3b34f; outline-offset: 2px; }
+  #ui label { display: flex; align-items: center; gap: 8px; padding: 0 4px; color: #4a4f57; }
+  #ui input[type=range] { width: 120px; accent-color: #102e43; }
+  .sep { width: 1px; align-self: stretch; background: rgba(0,0,0,.08); }
+  #hint { white-space: nowrap; position: fixed; top: 16px; left: 50%; transform: translateX(-50%); color: #6b7079; font-size: 12px; transition: opacity .2s; }
+  #hint.hidden { opacity: 0; }
+  .clean #ui, .clean #hint { display: none; }
+
+  /* ---------- ?scene : sunlit plaster set ---------- */
+  #env { display: none; }
+  .scene #env { display: block; position: fixed; inset: 0; overflow: hidden; background: #e7dfd3; }
+  .scene #stage { cursor: default; }
+  .scene #world { top: 63%; }
+  .scene-stand #world { top: 56%; }
+  /* lying-down shot uses a higher camera, so more floor shows and the wall line sits higher */
+  .scene:not(.scene-stand) .env-wall { height: 33%; }
+  .scene:not(.scene-stand) .env-floor { top: 33%; }
+  .scene:not(.scene-stand) .env-crease { top: 31.5%; }
+  .scene:not(.scene-stand) .env-pillar { bottom: 50%; }
+  .scene:not(.scene-stand) .env-pillar-foot { bottom: 42%; }
+  .scene:not(.scene-stand) .env-sun-floor { top: 46%; height: 30%; }
+  .scene:not(.scene-stand) #world { top: 60%; }
+  #env > div { position: absolute; pointer-events: none; }
+  /* back wall: warm plaster, slightly darker toward the floor line */
+  .env-wall { left: 0; right: 0; top: 0; height: 47%;
+    background: linear-gradient(180deg, #e9e1d4 0%, #e2d9cb 55%, #d6ccbc 100%); }
+  /* floor: lighter toward the camera */
+  .env-floor { left: 0; right: 0; top: 47%; bottom: 0;
+    background: linear-gradient(180deg, #d3c9b9 0%, #ddd4c6 22%, #e6ded2 60%, #ece5da 100%); }
+  /* soft crease where wall meets floor */
+  .env-crease { left: -5%; right: -5%; top: 45.5%; height: 4%;
+    background: linear-gradient(180deg, rgba(120,98,72,0) 0%, rgba(120,98,72,.16) 45%, rgba(120,98,72,0) 100%); filter: blur(6px); }
+  /* plaster pillar on the right, like a niche */
+  .env-pillar { right: 0; top: 0; bottom: 34%; width: 15%;
+    background: linear-gradient(90deg, #d2c8b8 0%, #e4dccf 10%, #e9e2d6 100%);
+    box-shadow: -18px 0 40px rgba(110,88,62,.18); }
+  .env-pillar-foot { right: 0; bottom: 26%; height: 8%; width: 15%;
+    background: linear-gradient(180deg, #ddd4c6, #e6ded2); }
+  /* sunlight: a window-shaped wash on the wall and a long patch across the floor */
+  .env-sun-wall { left: 2%; top: 2%; width: 40%; height: 34%;
+    background: linear-gradient(160deg, rgba(255,247,232,.0) 0%, rgba(255,246,228,1) 30%, rgba(255,240,214,.9) 70%, rgba(255,242,222,0) 100%);
+    transform: rotate(-7deg) skewX(-22deg); filter: blur(20px); mix-blend-mode: screen; }
+  /* a window mullion's shadow cutting through the wall light */
+  .env-mullion { left: 18%; top: 0%; width: 3.2%; height: 40%;
+    background: rgba(120,96,70,.22); transform: rotate(-7deg) skewX(-22deg); filter: blur(10px); mix-blend-mode: multiply; }
+  .env-sun-floor { left: -10%; top: 56%; width: 125%; height: 26%;
+    background: linear-gradient(180deg, rgba(255,245,226,0) 0%, rgba(255,244,222,1) 28%, rgba(255,238,210,.92) 72%, rgba(255,240,216,0) 100%);
+    transform: rotate(-9deg) skewX(-30deg); filter: blur(26px); mix-blend-mode: screen; }
+  /* leafy shadow drifting across the upper wall */
+  .env-leaf { right: 10%; top: 2%; width: 42%; height: 36%;
+    background:
+      radial-gradient(ellipse 30% 18% at 30% 40%, rgba(96,76,54,.20), transparent 70%),
+      radial-gradient(ellipse 22% 14% at 55% 26%, rgba(96,76,54,.16), transparent 70%),
+      radial-gradient(ellipse 26% 12% at 70% 58%, rgba(96,76,54,.14), transparent 70%),
+      radial-gradient(ellipse 18% 10% at 44% 70%, rgba(96,76,54,.12), transparent 70%);
+    filter: blur(14px); transform: rotate(-14deg); mix-blend-mode: multiply; }
+  /* plaster grain over everything in the set */
+  .env-grain { inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .29 0 0 0 0 .22 0 0 0 .9 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .25 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply; opacity: .22; }
+  /* shade falling off to the right, away from the window */
+  .env-shade { inset: 0; background: linear-gradient(100deg, rgba(110,86,60,0) 35%, rgba(110,86,60,.16) 75%, rgba(110,86,60,.26) 100%); mix-blend-mode: multiply; }
+  .env-vignette { inset: 0; background: radial-gradient(ellipse 85% 75% at 45% 55%, transparent 55%, rgba(92,72,50,.22) 100%); }
+  /* the box's cast shadow (projected from the 3D box onto the floor) */
+  .cast { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+  .cast > div { position: absolute; inset: 0; }
+  .cast.soft { filter: blur(26px); opacity: .42; }
+  .cast.soft > div { background: #4a3826; }
+  .cast.core { filter: blur(7px); opacity: .5; }
+  .cast.core > div { background: #2e2216; }
+  .cast.contact { filter: blur(3px); opacity: .7; }
+  .cast.contact > div { background: #1d150d; }
+  /* ---- realism in the set ---- */
+  /* folded board edges are slightly rounded, so they catch a thin line of light */
+  .scene .face.front::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255,236,210,.16), inset 0 0 4px 1.5px rgba(255,236,210,.10); }
+  /* darkening where a side meets the floor (ambient occlusion), set per face in JS */
+  .ao { position: absolute; inset: 0; pointer-events: none; }
+  /* photographic finish over the whole frame: fine film grain and a warm grade */
+  #post { display: none; }
+  .scene #post { display: block; position: fixed; inset: 0; pointer-events: none; }
+  #post .grain { position: absolute; inset: 0; opacity: .09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); }
+  #post .grade { position: absolute; inset: 0; background: rgba(255,214,168,.07); mix-blend-mode: soft-light; }
+  /* slight depth of field: the far wall sits a touch out of focus */
+  .scene .env-wall, .scene .env-leaf, .scene .env-mullion, .scene .env-pillar { filter: blur(2px); }
+  .scene .env-leaf { filter: blur(16px); }
+  .scene .env-mullion { filter: blur(12px); }
+  /* gentle warm sunlight sweeping across the box itself */
+  .scene .face.front .gloss { mix-blend-mode: soft-light; }
+
+  /* ---- portfolio embed: site fonts and colours, only the controls a visitor needs ---- */
+  body { font-family: "DM Sans", sans-serif; color: #2E2824; }
+  #inside, #hide, #ui .sep { display: none !important; }
+  #ui { background: transparent; border: 0; box-shadow: none; padding: 0; gap: 14px; bottom: 10px; }
+  #ui button { font: 500 12px/1 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em;
+               border: 1px solid #2E2824; background: transparent; color: #2E2824; border-radius: 999px; padding: 9px 16px; }
+  #ui button:hover, #ui button.primary { background: #2E2824; color: #FEFAEB; }
+  #ui label { font: 500 12px/1 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+  #ui input[type=range] { accent-color: #2E2824; }
+  #hint { font: 400 12px/1 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em; opacity: .55; color: #2E2824; }
+</style>
+</head>
+<body>
+<div id="env" aria-hidden="true">
+  <div class="env-wall"></div><div class="env-floor"></div><div class="env-crease"></div>
+  <div class="env-pillar"></div><div class="env-pillar-foot"></div>
+  <div class="env-sun-wall"></div><div class="env-mullion"></div><div class="env-sun-floor"></div><div class="env-leaf"></div>
+  <div class="env-shade"></div><div class="env-grain"></div><div class="env-vignette"></div>
+</div>
+<div id="stage"><div id="world"></div></div>
+<div id="post" aria-hidden="true"><div class="grade"></div><div class="grain"></div></div>
+<div id="hint">Drag to rotate · Pinch to zoom · Open the lid to look inside</div>
+<div id="ui">
+  <button class="primary" id="toggle">Open lid</button>
+  <label>Lid <input type="range" id="lid" min="0" max="100" value="0" aria-label="Lid opening"></label>
+  <div class="sep"></div>
+  <button id="inside" title="Switch inside board colour">Inside: #C0D2CB</button>
+  <button id="reset">Reset view</button>
+  <button id="hide" title="Hide controls (H)">Hide UI</button>
+</div>
+
+<script>
+// ---- Geometry, all in SVG points (72 pt = 1 in), taken from the dieline / Box.svg ----
+const S = 1.1;                    // px per pt
+const SVG_W = 2471.06, SVG_H = 2313;
+const T = 4.25;                   // board thickness (0.0591 in)
+const YC = (967.8 + 1722.2) / 2;  // mirror line for top/bottom flaps
+const EI = 15.6;                  // ears fold this far in from the box ends, just inside the lid flaps
+
+function quad(p0, c, p1, n = 10) { // sample a quadratic bezier
+  const out = [];
+  for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t;
+    out.push([u*u*p0[0] + 2*u*t*c[0] + t*t*p1[0], u*u*p0[1] + 2*u*t*c[1] + t*t*p1[1]]); }
+  return out;
+}
+const mirrorY = pts => pts.map(([x, y]) => [x, 2 * YC - y]);
+const mirrorR = r => [r[0], 2 * YC - r[3], r[2], 2 * YC - r[1]];
+
+// Shapes for the top-side flaps; bottom ones are mirrored.
+const shapes = {
+  dust: (x0, x1, y0) => [[x0, 967.8], [x0, y0 + 22], [x0 + 14, y0], [x1 - 14, y0], [x1, y0 + 22], [x1, 967.8]],
+  rim: [[720.07, 705.97], [724.32, 691.79], [1224.98, 691.79], [1229.74, 705.97]],
+  inner: [[724.32, 691.79], [724.32, 440.44], [813.33, 440.44], [819, 429.81], [926.71, 429.81], [932.38, 440.44],
+          [1017.42, 440.44], [1023.09, 429.81], [1130.81, 429.81], [1136.48, 440.44], [1224.98, 440.44], [1224.98, 691.79]],
+  lidFlap: [[1487.41, 978.7], [1487.41, 960], [1556, 760], ...quad([1556, 760], [1568, 725.5], [1608, 725.5]),
+            [1876, 725.5], ...quad([1876, 725.5], [1912, 725.5], [1924, 760]), [2001.33, 960], [2001.33, 978.7]],
+  ear: [[2001.33, 967.78], [2001.33, 800], ...quad([2001.33, 800], [2001.33, 745], [2058, 745]),
+        ...quad([2058, 745], [2150, 745], [2205, 805], 14), ...quad([2205, 805], [2259, 865], [2259, 967.78], 14)],
+};
+
+// Panel tree. side = which side of the parent the panel sits on in the flat dieline.
+// angle: fold away from the printed side (0 = flat). off = inset along the panel's own normal after folding.
+const P = [
+  { id: 'base',      r: [720.07, 967.8, 1229.74, 1722.2] },
+  { id: 'wallL',     r: [466.65, 967.8, 720.07, 1722.2],  parent: 'base', side: 'left',  a: 90 },
+  { id: 'wallR',     r: [1229.74, 967.8, 1487.41, 1722.2], parent: 'base', side: 'right', a: 90 },
+  { id: 'endT',      r: [720.07, 705.97, 1229.74, 967.8],  parent: 'base', side: 'top',   a: 90, skip: 'lr' },
+  { id: 'rimT',      r: [720.07, 691.79, 1229.74, 705.97], parent: 'endT', side: 'top',   a: 90, clip: shapes.rim },
+  { id: 'innerT',    r: [720.07, 429.81, 1229.74, 691.79], parent: 'rimT', side: 'top',   a: 90, clip: shapes.inner },
+  { id: 'dustLT',    r: [466.65, 766.6, 720.07, 967.8],    parent: 'wallL', side: 'top',  a: 90, off: -5, clip: shapes.dust(466.65, 716, 766.6) },
+  { id: 'dustRT',    r: [1229.74, 763.7, 1487.41, 967.8],  parent: 'wallR', side: 'top',  a: 90, off: -5, clip: shapes.dust(1233.8, 1487.41, 763.7) },
+  { id: 'lid',       r: [1487.41, 978.7, 2001.33, 1712.88], vis: [1487.41, 967.8, 2001.33, 1722.2], parent: 'wallR', side: 'right', a: 90, open: -18, off: .6 },
+  { id: 'lidFlapT',  r: [1487.41, 725.5, 2001.33, 978.7],  parent: 'lid', side: 'top',    a: 90, clip: shapes.lidFlap },
+  { id: 'tuck',      r: [2001.33, 967.8 + EI, 2259, 2 * YC - 967.8 - EI], vis: [2001.33, 967.78, 2259, 1721.9],   parent: 'lid', side: 'right',  a: 90, off: 1.2 },
+  { id: 'earT',      r: [2001.33, 745 + EI, 2259, 967.8 + EI],      parent: 'tuck', side: 'top',   a: 90, skip: 'l', clip: shapes.ear.map(([x, y]) => [x, y + EI]) },
+];
+// mirror the top-side pieces to the bottom
+for (const p of P.slice()) {
+  if (!/T$/.test(p.id) || p.id === 'base') continue;
+  const q = { ...p, id: p.id.replace(/T$/, 'B'), r: mirrorR(p.r), side: p.side === 'top' ? 'bottom' : p.side };
+  if (q.parent && /T$/.test(q.parent)) q.parent = q.parent.replace(/T$/, 'B');
+  if (p.clip) q.clip = mirrorY(p.clip);
+  P.push(q);
+}
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+
+// ---- DOM ----
+// Lid and front flap: when closed the print runs to the box edge (k = 1); as the lid opens it retracts to the folds (k = 0).
+function setFront(p, k) {
+  const r = p.r, v = p.vis || p.r, f = i => r[i] + (v[i] - r[i]) * k;
+  const a = [f(0), f(1), f(2), f(3)];
+  Object.assign(p.front.style, { inset: 'auto', left: (a[0] - r[0]) * S + 'px', top: (a[1] - r[1]) * S + 'px',
+    width: (a[2] - a[0]) * S + 'px', height: (a[3] - a[1]) * S + 'px', backgroundPosition: `${-a[0] * S}px ${-a[1] * S}px` });
+}
+const world = document.getElementById('world');
+const bgSize = `${SVG_W * S}px ${SVG_H * S}px`;
+for (const p of P) {
+  const [x0, y0, x1, y1] = p.r, w = (x1 - x0) * S, h = (y1 - y0) * S;
+  p.w = w; p.h = h;
+  const el = document.createElement('div'); el.className = 'panel';
+  el.style.width = w + 'px'; el.style.height = h + 'px';
+  const front = document.createElement('div'); front.className = 'face front';
+  front.style.backgroundSize = bgSize;
+  // vis: the printed face can run past the folds to the box edge (lid and front flap), so the outside stays edge-to-edge
+  p.front = front;
+  setFront(p, 1);
+  const back = document.createElement('div'); back.className = 'face back';
+  if (p.clip) {
+    const loc = p.clip.map(([x, y]) => [(x - x0) * S, (y - y0) * S]);
+    front.style.clipPath = `polygon(${loc.map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`).join(',')})`;
+  }
+  if (p.clip) {
+    const loc = p.clip.map(([x, y]) => [(x - x0) * S, (y - y0) * S]);
+    back.style.clipPath = `polygon(${loc.map(([x, y]) => `${(w - x).toFixed(2)}px ${y.toFixed(2)}px`).join(',')})`;
+  }
+  p.back = back;
+  p.shF = document.createElement('div'); p.shF.className = 'shade'; front.appendChild(p.shF);
+  p.gl  = document.createElement('div'); p.gl.className = 'gloss';  front.appendChild(p.gl);
+  p.ao  = document.createElement('div'); p.ao.className = 'ao';     front.appendChild(p.ao);
+  p.glB = document.createElement('div'); p.glB.className = 'gloss'; back.appendChild(p.glB);
+  p.shB = document.createElement('div'); p.shB.className = 'shade'; back.appendChild(p.shB);
+  back.style.transform = `translateZ(${-T * S}px) rotateY(180deg)`;
+  el.append(front, back); world.appendChild(el); p.el = el;
+}
+
+// ---- Cut edges (board thickness) ----
+// Which rect sides are folds (no visible cut edge): the hinge to the parent and sides where children attach.
+const OPP = { left: 'r', right: 'l', top: 'b', bottom: 't' }, SAME = { left: 'l', right: 'r', top: 't', bottom: 'b' };
+for (const p of P) p.folds = new Set([...(p.skip || '')]);
+for (const p of P) if (p.parent) {
+  p.folds.add(OPP[p.side]);
+  // the parent's side only counts as a fold if this child's hinge actually sits on it
+  const par = byId[p.parent], s2 = SAME[p.side], hingeVal = { left: p.r[2], right: p.r[0], top: p.r[3], bottom: p.r[1] }[p.side];
+  const sideVal = { l: par.r[0], r: par.r[2], t: par.r[1], b: par.r[3] }[s2];
+  if (Math.abs(hingeVal - sideVal) < .8) par.folds.add(s2);
+}
+const onSide = (p, [x, y], s) => { const [x0, y0, x1, y1] = p.r, e = .8;
+  return s === 'l' ? Math.abs(x - x0) < e : s === 'r' ? Math.abs(x - x1) < e : s === 't' ? Math.abs(y - y0) < e : Math.abs(y - y1) < e; };
+const TH = T * S;
+document.documentElement.style.setProperty('--flute-w', (TH * 1.25).toFixed(2) + 'px');
+for (const p of P) {
+  const [x0, y0, x1, y1] = p.r;
+  const pts = p.clip || [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  p.edges = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if ([...p.folds].some(s => onSide(p, a, s) && onSide(p, b, s))) continue;
+    const ax = (a[0] - x0) * S, ay = (a[1] - y0) * S, dx = (b[0] - a[0]) * S, dy = (b[1] - a[1]) * S;
+    const len = Math.hypot(dx, dy); if (len < .3) continue;
+    const ang = Math.atan2(dy, dx);
+    const e = document.createElement('div'); e.className = 'edge';
+    e.style.width = (len + .6).toFixed(2) + 'px'; e.style.height = TH.toFixed(2) + 'px';
+    e.style.transform = `translate(${ax}px, ${ay}px) rotate(${ang}rad) translateX(-.3px) rotateX(-90deg)`;
+    const sh = document.createElement('div'); sh.className = 'shade'; e.appendChild(sh);
+    p.el.appendChild(e);
+    p.edges.push({ sh, n: [-Math.sin(ang), Math.cos(ang), 0] }); // edge normal in panel space
+  }
+}
+
+// ---- Transforms ----
+const M = () => new DOMMatrix();
+function hinge(p, a) {
+  const par = byId[p.parent];
+  const dx = (p.r[0] - par.r[0]) * S, dy = (p.r[1] - par.r[1]) * S;
+  let m = M().translate(dx, dy);
+  switch (p.side) {
+    case 'left':   m = m.translate(p.w, 0).rotateAxisAngle(0, 1, 0, -a).translate(-p.w, 0); break;
+    case 'right':  m = m.rotateAxisAngle(0, 1, 0, a); break;
+    case 'top':    m = m.translate(0, p.h).rotateAxisAngle(1, 0, 0, a).translate(0, -p.h); break;
+    case 'bottom': m = m.rotateAxisAngle(1, 0, 0, -a); break;
+  }
+  if (p.off) m = m.translate(0, 0, p.off * S);
+  return m;
+}
+
+const PRESETS = { closed: { rx: -22, ry: 125 }, open: { rx: -68.5, ry: 63 }, stand: { rx: -12, ry: 62 } };
+const view = { ...PRESETS.closed, zoom: 1 };
+let open = 0; // 0 closed … 1 open
+// ?stand opens the page with the box standing up; ?clean hides the controls (for clean renders)
+const params = new URLSearchParams(location.search);
+const STAND_ANGLE = -90;
+// Upright by default: the box stands, and opening it first tips it onto its back, then lifts the lid.
+// ?lie starts it lying flat (the old behaviour); ?scene renders keep their own ?stand choice.
+const UPRIGHT = params.has('stand') || (!params.has('scene') && !params.has('lie'));
+let stand = UPRIGHT ? 1 : 0;
+let prog = 0; // 0 closed (standing) … 1 laid down and open
+if (stand) Object.assign(view, PRESETS.stand, { zoom: 1.1 });
+if (params.has('clean')) document.documentElement.classList.add('clean');
+// ?rx= / ?ry= / ?zoom= set the camera angle directly (handy for renders)
+for (const k of ['rx', 'ry', 'zoom']) if (params.has(k)) view[k] = parseFloat(params.get(k));
+// ?scene: the box sits in a sunlit plaster set. Sun comes from the upper left, a little in front.
+const SCENE = params.has('scene');
+if (SCENE) {
+  document.documentElement.classList.add('scene', 'clean');
+  Object.assign(view, stand ? { rx: -12, ry: 58, zoom: .88 } : { rx: -36, ry: 122, zoom: .86 });
+  if (stand) document.documentElement.classList.add('scene-stand');
+  for (const k of ['rx', 'ry', 'zoom']) if (params.has(k)) view[k] = parseFloat(params.get(k));
+}
+const LIGHT = (() => { const v = SCENE ? [-0.78, -0.55, 0.3] : [-0.5, -0.8, 0.45]; const l = Math.hypot(...v); return v.map(c => c / l); })();
+
+// Cast shadow: project the box's top corners along the sunlight onto the floor (the base plane),
+// then draw the outline in three layers: a wide soft penumbra, a firmer core and a tight contact line.
+const casts = [];
+if (SCENE) for (const cls of ['soft', 'core', 'contact']) {
+  const el = document.createElement('div'); el.className = 'cast ' + cls;
+  const inner = document.createElement('div'); el.appendChild(inner);
+  document.getElementById('world').prepend(el);
+  casts.push({ el, inner, cls });
+}
+function hull(pts) { // monotone chain convex hull
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function updateCast() {
+  if (!casts.length) return;
+  const b = byId.base, H = 261.8 * S;
+  // world "up" = scene up after the camera rotation
+  const vr = new DOMMatrix().rotateAxisAngle(1, 0, 0, view.rx).rotateAxisAngle(0, 1, 0, view.ry);
+  const u0 = vr.transformPoint(new DOMPoint(0, 0, 0)), u1 = vr.transformPoint(new DOMPoint(0, -1, 0));
+  const up = [u1.x - u0.x, u1.y - u0.y, u1.z - u0.z];
+  const dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
+  // the panel the box is resting on: its printed (outer) face points down; take the lowest one
+  let F = null, best = Infinity;
+  for (const id of ['base', 'wallL', 'wallR', 'lid', 'tuck', 'endT', 'endB']) {
+    const q = byId[id], m = q.m;
+    const o = m.transformPoint(new DOMPoint(0, 0, 0)), z = m.transformPoint(new DOMPoint(0, 0, 1));
+    const n = [z.x - o.x, z.y - o.y, z.z - o.z], nl = Math.hypot(...n);
+    if (dot(n, up) / nl > -0.9) continue;           // not facing the floor
+    const c = m.transformPoint(new DOMPoint(q.w / 2, q.h / 2, 0)), height = dot([c.x, c.y, c.z], up);
+    if (height < best) { best = height; F = q; }
+  }
+  if (!F) return;
+  const m = F.m, inv = m.inverse();
+  const O = m.transformPoint(new DOMPoint(0, 0, 0)), Z = m.transformPoint(new DOMPoint(0, 0, -1));
+  let n = [Z.x - O.x, Z.y - O.y, Z.z - O.z]; const nl = Math.hypot(...n); n = n.map(c => c / nl); // floor normal, pointing up
+  const Ln = dot(LIGHT, n);
+  const pts = [];
+  for (const x of [0, b.w]) for (const y of [0, b.h]) for (const z of [0, -H]) {   // the 8 corners of the box
+    const P = b.m.transformPoint(new DOMPoint(x, y, z));
+    const d = ((P.x - O.x) * n[0] + (P.y - O.y) * n[1] + (P.z - O.z) * n[2]) / Ln;
+    const Q = inv.transformPoint(new DOMPoint(P.x - d * LIGHT[0], P.y - d * LIGHT[1], P.z - d * LIGHT[2]));
+    pts.push([Q.x, Q.y]);
+  }
+  const shadow = hull(pts);
+  // footprint = the box's corners that touch the floor
+  const footPts = [];
+  for (const x of [0, b.w]) for (const y of [0, b.h]) for (const z of [0, -H]) {
+    const Q = inv.transformPoint(b.m.transformPoint(new DOMPoint(x, y, z)));
+    if (Math.abs(Q.z) < 8 * S) footPts.push([Q.x, Q.y]);
+  }
+  const foot = hull(footPts);
+  for (const c of casts) {
+    const poly = c.cls === 'contact' ? foot : shadow;
+    if (poly.length < 3) continue;
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), pad = 120;
+    const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad;
+    Object.assign(c.el.style, { width: (x1 - x0) + 'px', height: (y1 - y0) + 'px',
+      transform: m.multiply(new DOMMatrix().translate(x0, y0, 1.5)).toString() });
+    c.inner.style.clipPath = `polygon(${poly.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(',')})`;
+  }
+}
+
+function fitScale() {
+  const L = 754.4 * S, W = 509.67 * S;
+  return Math.min(innerWidth, innerHeight) / (Math.max(L, W) * 1.75);
+}
+
+function render() {
+  const base = byId.base;
+  const sc = fitScale() * view.zoom * (1 - 0.16 * open);
+  const H = 261.8 * S;
+  const root = M()
+    .scale(sc, sc, sc)
+    .translate(0, 150 * open * S, 0)
+    .rotateAxisAngle(1, 0, 0, view.rx)
+    .rotateAxisAngle(0, 1, 0, view.ry)
+    .rotateAxisAngle(0, 0, 1, STAND_ANGLE * stand) // stand the box up on its long edge
+    .translate(0, H / 2, 0)                 // centre on the box
+    .rotateAxisAngle(1, 0, 0, -90)          // lay the base flat, printed side down
+    .translate(-base.w / 2, -base.h / 2, 0);
+  const ease = open < .5 ? 2 * open * open : 1 - Math.pow(-2 * open + 2, 2) / 2;
+  for (const p of P) {
+    let m;
+    if (!p.parent) m = root;
+    else {
+      const a = p.open !== undefined ? p.a + (p.open - p.a) * ease : p.a;
+      m = byId[p.parent].m.multiply(hinge(p, a));
+    }
+    p.m = m;
+    p.el.style.transform = m.toString();
+    if (p.vis) setFront(p, Math.max(0, 1 - ease * 4)); // retract quickly once the lid starts lifting
+    if (p.id === 'lid') {
+      // Once the lid opens past square, the inside liners on either side of the hinge no longer meet.
+      // Run the lid's liner past the hinge just enough to close that seam (zero when closed).
+      const a = p.open + (p.a - p.open) * (1 - ease);
+      const ext = Math.max(0, Math.min(1, (90 - a) / 90)) * T * S * 1.4;
+      p.back.style.left = -ext + 'px'; p.back.style.right = '0px'; p.back.style.width = 'auto';
+    }
+    // lighting: world-space normal of the printed face
+    const o = m.transformPoint(new DOMPoint(0, 0, 0)), z = m.transformPoint(new DOMPoint(0, 0, 1));
+    let n = [z.x - o.x, z.y - o.y, z.z - o.z]; const len = Math.hypot(...n) || 1; n = n.map(c => c / len);
+    const d = n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2];
+    const lit = v => 0.3 * (1 - Math.max(0, v)) + (v < 0 ? 0.08 * -v : 0);
+    p.shF.style.opacity = lit(d).toFixed(3);
+    p.shB.style.opacity = (lit(-d) + 0.05).toFixed(3);
+    p.gl.style.opacity = (0.12 + 0.5 * Math.max(0, d)).toFixed(3);
+    p.glB.style.opacity = (0.15 + 0.45 * Math.max(0, -d)).toFixed(3);
+    if (SCENE) { // ambient occlusion: darken each side toward whichever edge is nearest the floor
+      const vr = new DOMMatrix().rotateAxisAngle(1, 0, 0, view.rx).rotateAxisAngle(0, 1, 0, view.ry);
+      const a0 = vr.transformPoint(new DOMPoint(0, 0, 0)), a1 = vr.transformPoint(new DOMPoint(0, -1, 0));
+      const up = [a1.x - a0.x, a1.y - a0.y, a1.z - a0.z];
+      const ex = m.transformPoint(new DOMPoint(1, 0, 0)), ey = m.transformPoint(new DOMPoint(0, 1, 0));
+      const ux = (ex.x - o.x) * up[0] + (ex.y - o.y) * up[1] + (ex.z - o.z) * up[2];
+      const uy = (ey.x - o.x) * up[0] + (ey.y - o.y) * up[1] + (ey.z - o.z) * up[2];
+      const k = Math.hypot(ux, uy) / Math.hypot(ex.x - o.x, ex.y - o.y, ex.z - o.z);
+      if (k > 0.5) { // a vertical-ish face
+        const ang = Math.atan2(ux, -uy) * 180 / Math.PI;
+        p.ao.style.background = `linear-gradient(${ang.toFixed(1)}deg, rgba(24,14,6,.42) 0%, rgba(24,14,6,.12) 9%, rgba(24,14,6,0) 22%)`;
+      } else p.ao.style.background = 'none';
+    }
+    if (SCENE) { // in the set: brighter sunlit faces, softer ambient fill on the rest
+      p.shF.style.opacity = (0.34 * (1 - Math.max(0, d))).toFixed(3);
+      p.gl.style.opacity = (0.1 + 0.75 * Math.max(0, d)).toFixed(3);
+    }
+    for (const e of p.edges) {
+      const q = m.transformPoint(new DOMPoint(...e.n));
+      let en = [q.x - o.x, q.y - o.y, q.z - o.z]; const l2 = Math.hypot(...en) || 1;
+      const de = Math.abs((en[0] * LIGHT[0] + en[1] * LIGHT[1] + en[2] * LIGHT[2]) / l2);
+      e.sh.style.opacity = (0.08 + 0.4 * (1 - de)).toFixed(3);
+    }
+  }
+  updateCast();
+  if (window.renderContents) renderContents();
+}
+
+// ---- Interaction ----
+const stage = document.getElementById('stage');
+let drag = null;
+stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, rx: view.rx, ry: view.ry }; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging'); });
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  view.ry = drag.ry + (e.clientX - drag.x) * 0.4;
+  view.rx = Math.max(-89, Math.min(89, drag.rx - (e.clientY - drag.y) * 0.4));
+  render();
+});
+const endDrag = () => { drag = null; stage.classList.remove('dragging'); };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('wheel', e => { if (!e.ctrlKey) return; /* plain scrolling scrolls the portfolio page; pinch (or ctrl + scroll) zooms */ e.preventDefault(); view.zoom = Math.max(.4, Math.min(3, view.zoom * Math.exp(-e.deltaY * 0.0015))); render(); }, { passive: false });
+addEventListener('resize', render);
+
+const slider = document.getElementById('lid'), toggle = document.getElementById('toggle');
+function setOpen(v) {
+  prog = v;
+  if (UPRIGHT) {
+    const t = Math.min(1, v * 2); stand = 1 - (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    open = Math.max(0, v * 2 - 1);
+  } else open = v;
+  slider.value = Math.round(v * 100); toggle.textContent = v > .5 ? 'Close lid' : 'Open lid'; render();
+}
+slider.addEventListener('input', () => setOpen(slider.value / 100));
+let anim = null;
+// Open/close always reads correctly, whatever angle the viewer spun to:
+// 1) turn the box back to face the screen (shortest way round), 2) tip it onto its back and open the lid
+// (or close it and stand it back up). Auto-rotate pauses for the whole move and picks up 2.5 s after.
+let animating = false, idleSince = 0;
+const ease3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function tweenView(target, zoom, dur, onStep) {
+  const v0 = { ...view }, dry = ((target.ry - v0.ry) % 360 + 540) % 360 - 180, t0 = performance.now();
+  return new Promise(done => {
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = ease3(t);
+      view.ry = v0.ry + dry * e; view.rx = v0.rx + (target.rx - v0.rx) * e; view.zoom = v0.zoom + (zoom - v0.zoom) * e;
+      if (onStep) onStep(t); else render();
+      if (t < 1) anim = requestAnimationFrame(step); else done();
+    };
+    anim = requestAnimationFrame(step);
+  });
+}
+toggle.addEventListener('click', async () => {
+  cancelAnimationFrame(anim);
+  animating = true;
+  const from = prog, to = prog > .5 ? 0 : 1;
+  const startPose = UPRIGHT ? PRESETS[from > .5 ? 'open' : 'stand'] : PRESETS[from > .5 ? 'open' : 'closed'];
+  const endPose = UPRIGHT ? PRESETS[to ? 'open' : 'stand'] : PRESETS[to ? 'open' : 'closed'];
+  const zoomFor = p => UPRIGHT && p <= .5 ? 1.1 : 1;
+  // 1) face the screen: how far it has to turn sets how long it takes
+  const off = Math.abs(((startPose.ry - view.ry) % 360 + 540) % 360 - 180) + Math.abs(startPose.rx - view.rx);
+  if (off > 2) await tweenView(startPose, zoomFor(from), Math.min(1400, 350 + off * 6));
+  // 2) tip and open (or close and stand up)
+  await tweenView(endPose, zoomFor(to), Math.max(900, (UPRIGHT ? 2600 : 1600) * Math.abs(to - from)),
+    t => setOpen(from + (to - from) * t));
+  animating = false; idleSince = performance.now();
+});
+
+const insides = [['#C0D2CB', '#c0d2cb'], ['Gold', '#f3b34f'], ['#0C2332', '#0c2332'], ['Kraft', '#c8a57b'], ['White', '#efece6']]; let ii = 0;
+document.getElementById('inside').addEventListener('click', e => {
+  ii = (ii + 1) % insides.length; document.body.style.setProperty('--inside', insides[ii][1]); e.target.textContent = 'Inside: ' + insides[ii][0];
+});
+document.getElementById('reset').addEventListener('click', () => { Object.assign(view, prog > .5 ? PRESETS.open : UPRIGHT ? PRESETS.stand : PRESETS.closed, { zoom: UPRIGHT && prog <= .5 ? 1.1 : 1 }); render(); });
+const ui = document.getElementById('ui'), hint = document.getElementById('hint');
+const toggleUI = () => { ui.classList.toggle('hidden'); hint.classList.toggle('hidden', ui.classList.contains('hidden')); };
+document.getElementById('hide').addEventListener('click', toggleUI);
+addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') toggleUI(); if (e.key === ' ') { e.preventDefault(); toggle.click(); } });
+
+render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="contents.js?v=11"></script>
+</body>
+</html>

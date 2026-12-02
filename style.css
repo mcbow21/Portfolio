@@ -991,6 +991,10 @@ html.lenis, html.lenis body { height: auto; }
 }
 .case .making-panel .making-3d { width: 80%; height: auto; object-fit: contain; }
 .case-step figure.making-panel:hover img { transform: none; }
+/* Dino 04: the interactive 3D box (its own page, embedded), drawn at real size like the Banff poster */
+.case-step > .box3d { zoom: 1; width: calc(700 * var(--px)); }
+.box3d iframe { display: block; width: 100%; height: calc(640 * var(--px)); border: 0; background: transparent; }
+@media (max-width: 700px) { .case-step > .box3d { width: auto; } .box3d iframe { height: 110vw; } }
 .step-dino-vision .palette { grid-template-rows: repeat(6, 1fr); }
 .step-dino-vision .type-specimen { background: #FCF2DA; }
 
