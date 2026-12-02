@@ -206,6 +206,8 @@ a { color: inherit; text-decoration: none; }
   margin-top: calc(100 * var(--px));
   width: calc(1320 * var(--px));   /* 2x2 cards now run between the narrower side margins */
 }
+/* the 5th card sits centred under the 2 x 2 */
+.cards .card-fifth { grid-column: 1 / -1; justify-self: center; width: calc((100% - 41 * var(--px)) / 2); }
 .cards .mock {
   aspect-ratio: 602 / 478;
   border-radius: calc(30 * var(--px));
@@ -916,6 +918,7 @@ html.lenis, html.lenis body { height: auto; }
 .palette b { font-weight: 400; text-transform: uppercase; font-size: calc(24 * var(--px)); line-height: 1; }
 .palette span { margin-top: calc(5 * var(--px)); font-size: calc(14 * var(--px)); text-transform: uppercase; opacity: .85; }
 .palette > div:hover { padding-left: calc(30 * var(--px)); }
+/* shared by every project: keep the gap here only (no per-page overrides) so typeface spacing matches everywhere */
 .type-specimen {
   background: #EADBCF;
   display: flex; flex-direction: column; justify-content: center;
@@ -928,6 +931,13 @@ html.lenis, html.lenis body { height: auto; }
 .case .type-specimen img:hover { translate: calc(6 * var(--px)) 0; }
 /* Banff: longer project note, so its column runs wider to clear the title */
 .case-banff .case-info { width: calc(440 * var(--px)); }
+/* 3D Dino Dig Kit: wider project text */
+.img-placeholder { background: #E2D6CA; }   /* soft beige block where a photo will go */
+.case-step > .img-placeholder { height: calc(628 * var(--px)); border-radius: calc(30 * var(--px) / var(--work)); }   /* same size and corners as a Brief image */
+.case-dino .case-info { width: calc(416 * var(--px)); }
+/* rhythm measured from the mockup: a little tighter under each heading, much tighter above Services */
+.case-dino .case-info p { margin-top: calc(24 * var(--px)); }
+.case-dino .case-info p + h2 { margin-top: calc(29 * var(--px)); }
 /* Banff: the brief mood board is as tall as the vision palette below it */
 .case-banff .step-brief figure { height: calc(789 * var(--px)); }
 /* Banff 03: the Fairmont sits in a sage box; the elk, moose and sheep spill over its bottom edge like cutouts.
@@ -952,7 +962,7 @@ html.lenis, html.lenis body { height: auto; }
 .illus-animal:hover, .illus-animal:focus-visible { scale: 1.06; }
 .illus-animal.dragging { cursor: grabbing; scale: 1.08; z-index: 3; filter: drop-shadow(0 14px 18px rgba(46,40,36,.25)); }
 /* Banff 04: the 3D fold-out poster sits beside the text (drawn at real size, not zoomed, so the canvas maps 1:1) */
-.case-step > .fold { zoom: 1; width: calc(700 * var(--px)); margin-left: calc(-52.5 * var(--px)); display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
+.case-step > .fold { zoom: 1; width: calc(700 * var(--px)); margin-left: 0;   /* starts at the work column so the poster never draws over the description */ display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
 .fold-view { position: relative; height: calc(640 * var(--px)); }
 .fold-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline: none;
   filter: drop-shadow(0 18px 20px rgba(46, 40, 36, .22)); }
@@ -972,6 +982,17 @@ html.lenis, html.lenis body { height: auto; }
 /* Banff: seven colours, ivory specimen panel */
 .step-banff-vision .palette { grid-template-rows: repeat(7, 1fr); }
 .step-banff-vision .type-specimen { background: #F2E8D1; }
+/* Dino: six colours, ivory bone specimen panel */
+/* Dino 03: the 3D model in cream on a Deep Slate panel, the same size as the other step images */
+.making-panel {
+  height: calc(628 * var(--px)); background: #102E43;
+  display: grid; place-items: center;
+  border-radius: calc(30 * var(--px) / var(--work));
+}
+.case .making-panel .making-3d { width: 80%; height: auto; object-fit: contain; }
+.case-step figure.making-panel:hover img { transform: none; }
+.step-dino-vision .palette { grid-template-rows: repeat(6, 1fr); }
+.step-dino-vision .type-specimen { background: #FCF2DA; }
 
 /* brand guidelines: an open book whose pages turn on a 3D spine */
 /* the guidelines book uses the same width and left edge as the boxes above */
@@ -1080,7 +1101,7 @@ html.lenis, html.lenis body { height: auto; }
 .step-note { border-radius: calc(10 * var(--px)); }
 .lightbox img { border-radius: 18px; }
 /* pictures look raised off the page: a soft drop shadow underneath and a faint light catch on the top edge */
-.case-cover, .step-brief > figure, .step-vision .grid, .step-making .grid, .step-result figure {
+.case-cover, .step-brief > figure, .step-vision .grid, .step-making .grid, .step-result figure, .case-step > .img-placeholder, .making-panel {
   position: relative;
   box-shadow: 0 1px 2px rgba(46, 40, 36, .12), 0 6px 14px rgba(46, 40, 36, .12), 0 18px 36px rgba(46, 40, 36, .10);
 }
