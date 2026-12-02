@@ -116,6 +116,26 @@
   /* shade falling off to the right, away from the window */
   .env-shade { inset: 0; background: linear-gradient(100deg, rgba(110,86,60,0) 35%, rgba(110,86,60,.16) 75%, rgba(110,86,60,.26) 100%); mix-blend-mode: multiply; }
   .env-vignette { inset: 0; background: radial-gradient(ellipse 85% 75% at 45% 55%, transparent 55%, rgba(92,72,50,.22) 100%); }
+  /* ---------- ?rockscene ---------- */
+  .rock #stage { visibility: hidden; }
+  .rock #world { top: 50%; }
+  .rock #post { display: block; position: fixed; inset: 0; pointer-events: none; }
+  .rock #post .grain { opacity: .07; }
+  .rock #post .grade { background: rgba(250,236,220,.05); }
+  /* ---------- ?topscene : top-down editorial shot ---------- */
+  .scene-top #env { background: #b6a998; }
+  .scene-top .env-wall, .scene-top .env-floor, .scene-top .env-crease, .scene-top .env-pillar, .scene-top .env-pillar-foot,
+  .scene-top .env-sun-wall, .scene-top .env-mullion, .scene-top .env-sun-floor, .scene-top .env-leaf, .scene-top .env-shade { display: none; }
+  .scene-top #world { top: 50%; }
+  .scene-top .env-grain { opacity: .16; }
+  .scene-top .env-vignette { background: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 60%, rgba(92,72,50,.16) 100%); }
+  .floor-top { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+  .floor-top svg { display: block; }
+  .scene-top .cast.soft, .scene-top .cast.core { display: none; } /* the sunlight mask does the cast shadow here */
+  .scene-top .cast.contact { opacity: .55; }
+  .lid-stripes { position: absolute; overflow: hidden; pointer-events: none; transform: translateZ(.8px);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; mix-blend-mode: multiply; }
+  .lid-stripes > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; filter: blur(3px); }
   /* the box's cast shadow (projected from the 3D box onto the floor) */
   .cast { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
   .cast > div { position: absolute; inset: 0; }
@@ -154,6 +174,14 @@
   #ui label { font: 500 12px/1 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em; }
   #ui input[type=range] { accent-color: #2E2824; }
   #hint { font: 400 12px/1 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em; opacity: .55; color: #2E2824; }
+  #hint { display: none !important; }   /* no instructions above the box; the 360° badge says it turns */
+  /* soft 360° badge under the box: tells visitors it turns */
+  #badge360 { position: fixed; left: 50%; bottom: 64px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+              color: #2E2824; opacity: .5; pointer-events: none; }
+  #badge360 span { font: 400 12px/1 "DM Sans", sans-serif; letter-spacing: .02em; }
+  #badge360 svg { display: block; width: 46px; overflow: visible; }
+  /* inside the portfolio the site's own dot cursor follows the mouse here too (see the script below) */
+  html.in-site, html.in-site * { cursor: none !important; }
 </style>
 </head>
 <body>
@@ -165,13 +193,14 @@
 </div>
 <div id="stage"><div id="world"></div></div>
 <div id="post" aria-hidden="true"><div class="grade"></div><div class="grain"></div></div>
-<div id="hint">Drag to rotate · Pinch to zoom · Open the lid to look inside</div>
+<div id="hint">Drag to turn it · Pinch to zoom · Open the box to look inside</div>
+<div id="badge360" aria-hidden="true"><span>360°</span><svg viewBox="0 0 64 15"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2C7 3 1 5 2 8s12 4 26 3.5"/><path d="M25 9l3.2 2.5L25 14"/><path d="M46 2c11 1 17 3 16 6s-12 4-26 3.5"/><path d="M39 9l-3.2 2.5L39 14"/></g></svg></div>
 <div id="ui">
-  <button class="primary" id="toggle">Open lid</button>
-  <label>Lid <input type="range" id="lid" min="0" max="100" value="0" aria-label="Lid opening"></label>
+  <button class="primary" id="toggle">Open box</button>
+  <input type="range" id="lid" min="0" max="100" value="0" hidden aria-hidden="true">
   <div class="sep"></div>
   <button id="inside" title="Switch inside board colour">Inside: #C0D2CB</button>
-  <button id="reset">Reset view</button>
+  <button id="reset">Reset</button>
   <button id="hide" title="Hide controls (H)">Hide UI</button>
 </div>
 
@@ -319,7 +348,7 @@ function hinge(p, a) {
   return m;
 }
 
-const PRESETS = { closed: { rx: -22, ry: 125 }, open: { rx: -68.5, ry: 63 }, stand: { rx: -12, ry: 62 } };
+const PRESETS = { closed: { rx: -22, ry: 125 }, open: { rx: -24, ry: 62 }, stand: { rx: -12, ry: 62 } };
 const view = { ...PRESETS.closed, zoom: 1 };
 let open = 0; // 0 closed … 1 open
 // ?stand opens the page with the box standing up; ?clean hides the controls (for clean renders)
@@ -327,7 +356,8 @@ const params = new URLSearchParams(location.search);
 const STAND_ANGLE = -90;
 // Upright by default: the box stands, and opening it first tips it onto its back, then lifts the lid.
 // ?lie starts it lying flat (the old behaviour); ?scene renders keep their own ?stand choice.
-const UPRIGHT = params.has('stand') || (!params.has('scene') && !params.has('lie'));
+const ROCK = params.has('rockscene');
+const UPRIGHT = params.has('stand') || (!params.has('scene') && !params.has('topscene') && !ROCK && !params.has('lie'));
 let stand = UPRIGHT ? 1 : 0;
 let prog = 0; // 0 closed (standing) … 1 laid down and open
 if (stand) Object.assign(view, PRESETS.stand, { zoom: 1.1 });
@@ -335,14 +365,36 @@ if (params.has('clean')) document.documentElement.classList.add('clean');
 // ?rx= / ?ry= / ?zoom= set the camera angle directly (handy for renders)
 for (const k of ['rx', 'ry', 'zoom']) if (params.has(k)) view[k] = parseFloat(params.get(k));
 // ?scene: the box sits in a sunlit plaster set. Sun comes from the upper left, a little in front.
-const SCENE = params.has('scene');
-if (SCENE) {
+// ?topscene: near top-down shot on pale plaster with hard window-light stripes (editorial packaging look)
+const TOPSCENE = params.has('topscene');
+// ?rockscene: box on a limestone slab over linen with leaf shadows, all drawn by rockscene.js
+if (ROCK) {
+  document.documentElement.classList.add('clean', 'rock');
+  Object.assign(view, { rx: -34, ry: 128, zoom: 1.05 });
+  for (const k of ['rx', 'ry', 'zoom']) if (params.has(k)) view[k] = parseFloat(params.get(k));
+}
+const SCENE = params.has('scene') || TOPSCENE;
+if (TOPSCENE) {
+  document.documentElement.classList.add('scene', 'clean', 'scene-top');
+  Object.assign(view, { rx: -74, ry: 118, zoom: 1.25 });
+  for (const k of ['rx', 'ry', 'zoom']) if (params.has(k)) view[k] = parseFloat(params.get(k));
+} else if (SCENE) {
   document.documentElement.classList.add('scene', 'clean');
   Object.assign(view, stand ? { rx: -12, ry: 58, zoom: .88 } : { rx: -36, ry: 122, zoom: .86 });
   if (stand) document.documentElement.classList.add('scene-stand');
   for (const k of ['rx', 'ry', 'zoom']) if (params.has(k)) view[k] = parseFloat(params.get(k));
 }
-const LIGHT = (() => { const v = SCENE ? [-0.78, -0.55, 0.3] : [-0.5, -0.8, 0.45]; const l = Math.hypot(...v); return v.map(c => c / l); })();
+const LIGHT = (() => {
+  if (TOPSCENE) { // low sun from the lower right of the frame, so shadows reach up and to the left
+    const vr = new DOMMatrix().rotateAxisAngle(1, 0, 0, view.rx).rotateAxisAngle(0, 1, 0, view.ry);
+    const a = vr.transformPoint(new DOMPoint(0, 0, 0)), b = vr.transformPoint(new DOMPoint(0, -1, 0));
+    const up = [b.x - a.x, b.y - a.y, b.z - a.z];
+    const sd = [.55, .84, 0], k = sd[0] * up[0] + sd[1] * up[1] + sd[2] * up[2];
+    let h = sd.map((c, i) => c - k * up[i]); const hl = Math.hypot(...h); h = h.map(c => c / hl);
+    const el = 31 * Math.PI / 180;
+    return up.map((c, i) => c * Math.sin(el) + h[i] * Math.cos(el));
+  }
+  const v = SCENE ? [-0.78, -0.55, 0.3] : [-0.5, -0.8, 0.45]; const l = Math.hypot(...v); return v.map(c => c / l); })();
 
 // Cast shadow: project the box's top corners along the sunlight onto the floor (the base plane),
 // then draw the outline in three layers: a wide soft penumbra, a firmer core and a tight contact line.
@@ -352,6 +404,81 @@ if (SCENE) for (const cls of ['soft', 'core', 'contact']) {
   const inner = document.createElement('div'); el.appendChild(inner);
   document.getElementById('world').prepend(el);
   casts.push({ el, inner, cls });
+}
+// ---- ?topscene: sunlit floor with window-bar shadows, and the same stripes on the box top ----
+// Bands across the floor, in floor-local px along the axis perpendicular to the window bars.
+// Each pair is a sunlit band [from, to]; everything else is in shade.
+const SUN_BANDS = [[-4000, -1180], [-1010, -420], [-250, 380], [560, 4000]];
+const BAR_ANGLE = -60; // window bars run at this angle (deg) in the floor's own coords
+let floorSvg = null, lidStripe = null;
+const SVGNS = 'http://www.w3.org/2000/svg';
+if (TOPSCENE) {
+  const el = document.createElement('div'); el.className = 'floor-top';
+  el.innerHTML = `<svg xmlns="${SVGNS}" width="9000" height="9000" viewBox="0 0 9000 9000">
+    <defs>
+      <filter id="pen" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="pen2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+      <mask id="castMask" maskUnits="userSpaceOnUse" x="0" y="0" width="9000" height="9000">
+        <rect width="9000" height="9000" fill="#fff"/><polygon id="castPoly" fill="#000" filter="url(#pen2)"/>
+      </mask>
+    </defs>
+    <rect width="9000" height="9000" fill="#b6a998"/>
+    <g mask="url(#castMask)"><g id="sun" filter="url(#pen)" fill="#efe9df"></g></g>
+  </svg>`;
+  document.getElementById('world').prepend(el);
+  floorSvg = el;
+  // stripes on the lid: a darkening layer laid just above the printed lid face
+  const lid = byId.lid, wrap = document.createElement('div'); wrap.className = 'lid-stripes';
+  const inner = document.createElement('div'); wrap.appendChild(inner);
+  lid.el.appendChild(wrap); lidStripe = { wrap, inner };
+}
+// The band pattern as a CSS gradient along the bars (used on the lid), period-free since bands are explicit.
+function bandGradient(span) {
+  const stops = [], shade = 'rgba(64,46,30,.42)', clear = 'rgba(64,46,30,0)';
+  let prev = -span / 2;
+  for (const [a, b] of SUN_BANDS) {
+    const A = Math.max(-span / 2, a), B = Math.min(span / 2, b); if (B <= A) continue;
+    const pa = (A + span / 2) / span * 100, pb = (B + span / 2) / span * 100;
+    stops.push(`${shade} ${((prev + span / 2) / span * 100).toFixed(3)}%`, `${shade} ${(pa - .15).toFixed(3)}%`, `${clear} ${(pa + .15).toFixed(3)}%`,
+               `${clear} ${(pb - .15).toFixed(3)}%`, `${shade} ${(pb + .15).toFixed(3)}%`);
+    prev = B;
+  }
+  stops.push(`${shade} 100%`);
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
+function updateTopScene(F, shadow) {
+  if (!floorSvg) return;
+  const OFF = 4500; // svg origin sits at floor-local (-OFF, -OFF)
+  // floor layer: just below the resting face, in its own coordinates
+  floorSvg.style.transform = F.m.multiply(new DOMMatrix().translate(-OFF, -OFF, 3)).toString();
+  // sunlit bands, rotated to the bars' angle, centred on the box's footprint centre
+  const cx = F.w / 2, cy = F.h / 2;
+  const sun = floorSvg.querySelector('#sun');
+  if (!sun.childElementCount) sun.innerHTML = SUN_BANDS.map(([a, b]) => `<rect x="${a}" y="-6000" width="${b - a}" height="12000"/>`).join('');
+  sun.setAttribute('transform', `translate(${cx + OFF} ${cy + OFF}) rotate(${BAR_ANGLE})`);
+  floorSvg.querySelector('#castPoly').setAttribute('points', shadow.map(([x, y]) => `${(x + OFF).toFixed(1)},${(y + OFF).toFixed(1)}`).join(' '));
+  // lid stripes: the lid sits higher than the floor, so its stripes are the floor's pattern shifted along the light
+  const lid = byId.lid, m = lid.m, inv = F.m.inverse();
+  const O = F.m.transformPoint(new DOMPoint(0, 0, 0)), Z = F.m.transformPoint(new DOMPoint(0, 0, -1));
+  let n = [Z.x - O.x, Z.y - O.y, Z.z - O.z]; const nl = Math.hypot(...n); n = n.map(c => c / nl);
+  const Ln = LIGHT[0] * n[0] + LIGHT[1] * n[1] + LIGHT[2] * n[2];
+  const toFloor = (u, v) => { const P = m.transformPoint(new DOMPoint(u, v, 0));
+    const d = ((P.x - O.x) * n[0] + (P.y - O.y) * n[1] + (P.z - O.z) * n[2]) / Ln;
+    const Q = inv.transformPoint(new DOMPoint(P.x - d * LIGHT[0], P.y - d * LIGHT[1], P.z - d * LIGHT[2])); return [Q.x, Q.y]; };
+  const q0 = toFloor(0, 0), qu = toFloor(1, 0), qv = toFloor(0, 1);
+  // A: lid → floor.  We need floor → lid for the inner layer: invert the 2×2 part.
+  const a = qu[0] - q0[0], b = qu[1] - q0[1], c = qv[0] - q0[0], d = qv[1] - q0[1], det = a * d - b * c;
+  const ia = d / det, ib = -b / det, ic = -c / det, id = a / det;
+  // inner layer lives in band space: x along the band axis, y along the bars; band space → floor: rotate(BAR_ANGLE) then translate(cx, cy)
+  const SPAN = 8000;
+  const band2floor = new DOMMatrix().translate(cx, cy).rotate(BAR_ANGLE).translate(-SPAN / 2, -SPAN / 2);
+  const floor2lid = new DOMMatrix([ia, ib, ic, id, -(ia * q0[0] + ic * q0[1]), -(ib * q0[0] + id * q0[1])]);
+  const v = lid.vis || lid.r, wl = (v[0] - lid.r[0]) * S, wt = (v[1] - lid.r[1]) * S;
+  const total = new DOMMatrix().translate(-wl, -wt).multiply(floor2lid).multiply(band2floor);
+  Object.assign(lidStripe.wrap.style, { left: wl + 'px', top: wt + 'px', width: (v[2] - v[0]) * S + 'px', height: (v[3] - v[1]) * S + 'px',
+    display: open > .02 || stand > .02 ? 'none' : 'block' });
+  Object.assign(lidStripe.inner.style, { width: SPAN + 'px', height: SPAN + 'px', transform: `matrix(${total.a},${total.b},${total.c},${total.d},${total.e},${total.f})`,
+    background: bandGradient(SPAN) });
 }
 function hull(pts) { // monotone chain convex hull
   pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -399,6 +526,7 @@ function updateCast() {
     if (Math.abs(Q.z) < 8 * S) footPts.push([Q.x, Q.y]);
   }
   const foot = hull(footPts);
+  if (TOPSCENE) updateTopScene(F, shadow);
   for (const c of casts) {
     const poly = c.cls === 'contact' ? foot : shadow;
     if (poly.length < 3) continue;
@@ -412,7 +540,7 @@ function updateCast() {
 
 function fitScale() {
   const L = 754.4 * S, W = 509.67 * S;
-  return Math.min(innerWidth, innerHeight) / (Math.max(L, W) * 1.75);
+  return Math.min(innerWidth, innerHeight) / (Math.max(L, W) * 1.3);   // larger in the portfolio (was 1.75)
 }
 
 function render() {
@@ -472,6 +600,10 @@ function render() {
       p.shF.style.opacity = (0.34 * (1 - Math.max(0, d))).toFixed(3);
       p.gl.style.opacity = (0.1 + 0.75 * Math.max(0, d)).toFixed(3);
     }
+    if (TOPSCENE) { // crisp editorial light: deeper colour, less haze
+      p.shF.style.opacity = (0.26 * (1 - Math.max(0, d))).toFixed(3);
+      p.gl.style.opacity = (0.04 + 0.3 * Math.max(0, d)).toFixed(3);
+    }
     for (const e of p.edges) {
       const q = m.transformPoint(new DOMPoint(...e.n));
       let en = [q.x - o.x, q.y - o.y, q.z - o.z]; const l2 = Math.hypot(...en) || 1;
@@ -481,6 +613,7 @@ function render() {
   }
   updateCast();
   if (window.renderContents) renderContents();
+  if (window.renderRock) renderRock();
 }
 
 // ---- Interaction ----
@@ -505,7 +638,7 @@ function setOpen(v) {
     const t = Math.min(1, v * 2); stand = 1 - (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     open = Math.max(0, v * 2 - 1);
   } else open = v;
-  slider.value = Math.round(v * 100); toggle.textContent = v > .5 ? 'Close lid' : 'Open lid'; render();
+  slider.value = Math.round(v * 100); toggle.textContent = v > .5 ? 'Close box' : 'Open box'; render();
 }
 slider.addEventListener('input', () => setOpen(slider.value / 100));
 let anim = null;
@@ -547,16 +680,37 @@ document.getElementById('inside').addEventListener('click', e => {
   ii = (ii + 1) % insides.length; document.body.style.setProperty('--inside', insides[ii][1]); e.target.textContent = 'Inside: ' + insides[ii][0];
 });
 document.getElementById('reset').addEventListener('click', () => { Object.assign(view, prog > .5 ? PRESETS.open : UPRIGHT ? PRESETS.stand : PRESETS.closed, { zoom: UPRIGHT && prog <= .5 ? 1.1 : 1 }); render(); });
+// Gentle turntable spin while the box is closed. Pauses while you drag (picks up again 2 s after you let go),
+// stops while the lid is open, and is off for the photo scenes.
+let lastSpin = 0, spinOn = false;   // no auto-rotate: the box only turns when dragged
+stage.addEventListener('pointerup', () => { idleSince = performance.now(); });
+(function spin(now) {
+  const dt = lastSpin ? Math.min(50, now - lastSpin) : 0; lastSpin = now;
+  if (spinOn && !SCENE && !ROCK && !drag && !animating && now - idleSince > 2000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    view.ry += dt * 0.012; // about 30 s per full turn
+    render();
+  }
+  requestAnimationFrame(spin);
+})(performance.now());
+if (params.has('open')) setOpen(1); // ?open starts with the lid open (handy for renders)
 const ui = document.getElementById('ui'), hint = document.getElementById('hint');
 const toggleUI = () => { ui.classList.toggle('hidden'); hint.classList.toggle('hidden', ui.classList.contains('hidden')); };
 document.getElementById('hide').addEventListener('click', toggleUI);
-addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') toggleUI(); if (e.key === ' ') { e.preventDefault(); toggle.click(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); toggle.click(); } });
 
 render();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="contents.js?v=11"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="rockscene.js?v=3"></script>
+<script>
+// when embedded in the portfolio, hide the arrow/hand and let the page's dot cursor follow the mouse over the box
+if (window.parent !== window && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.documentElement.classList.add('in-site');
+  addEventListener('mousemove', e => parent.postMessage({ type: 'dot', x: e.clientX, y: e.clientY, big: !!e.target.closest('button') }, '*'), { passive: true });
+}
+</script>
 </body>
 </html>

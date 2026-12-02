@@ -184,7 +184,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
   document.documentElement.classList.add('has-dot');
 
   var x = -100, y = -100, cx = x, cy = y;
-  var CLICKABLE = 'a, button, [role="button"], .steps li, .skill-list li, .mock, .polaroid, .gleaf, .fold-gl';
+  var CLICKABLE = 'a, button, [role="button"], .steps li, .skill-list li, .mock, .polaroid';   // the 3D poster, book and box keep the plain dot
   window.addEventListener('mousemove', function (e) {
     x = e.clientX; y = e.clientY;
     if (!dot.classList.contains('on')) { cx = x; cy = y; dot.classList.add('on'); }
@@ -195,6 +195,18 @@ document.querySelectorAll('.typed').forEach(function (el) {
     dot.classList.toggle('light', !!(t.closest && t.closest('.services, .foot-band, .lightbox')));
   });
   document.addEventListener('mouseleave', function () { dot.classList.remove('on'); });
+  // embedded 3D box: it reports the mouse from inside its frame so the same dot keeps following
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'dot') return;
+    var f = [].filter.call(document.querySelectorAll('iframe'), function (fr) { return fr.contentWindow === e.source; })[0];
+    if (!f) return;
+    var r = f.getBoundingClientRect();
+    x = r.left + d.x; y = r.top + d.y;
+    if (!dot.classList.contains('on')) { cx = x; cy = y; dot.classList.add('on'); }
+    dot.classList.toggle('big', !!d.big);
+    dot.classList.remove('light');
+  });
   window.addEventListener('blur', function () { dot.classList.remove('on'); });
 
   (function loop() {
@@ -404,6 +416,49 @@ document.querySelectorAll('.typed').forEach(function (el) {
   });
 })();
 
+// Dino learning cards: click one to bring it forward over a soft blur, click it again to flip it over,
+// click outside (or Esc) to set it back down in the stack
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.flipcards .fcard'));
+  if (!cards.length) return;
+  var veil = document.createElement('div');
+  veil.className = 'fc-veil';
+  document.body.appendChild(veil);
+  var open = null;
+  function show(card) {
+    var w = card.offsetWidth, h = card.offsetHeight, pr = card.offsetParent.getBoundingClientRect();
+    // the card's own (untransformed) box; its translate(-50%,-50%) is already in offsetLeft's centre maths below
+    var left = pr.left + card.offsetLeft - w / 2, top = pr.top + card.offsetTop - h / 2;
+    var c = card.cloneNode(true);
+    c.classList.add('fc-zoom');
+    c.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;';
+    document.body.appendChild(c);
+    card.style.visibility = 'hidden';
+    var s = Math.min(innerWidth * .86 / w, innerHeight * .8 / h);
+    var to = 'translate(' + (innerWidth / 2 - left - w / 2) + 'px,' + (innerHeight / 2 - top - h / 2) + 'px) rotate(0deg) scale(' + s.toFixed(3) + ')';
+    c.style.setProperty('--to', to);
+    c.getBoundingClientRect();                       // start from the resting tilt, then glide
+    requestAnimationFrame(function () { c.style.transform = to; document.body.classList.add('fc-open'); });
+    c.addEventListener('click', function () { c.classList.toggle('flipped'); });
+    open = { card: card, c: c };
+    if (window.lenis) lenis.stop();
+    c.focus({ preventScroll: true });
+  }
+  function hide() {
+    if (!open) return;
+    var o = open; open = null;
+    o.c.classList.remove('flipped');
+    o.c.style.transform = '';
+    document.body.classList.remove('fc-open');
+    var done = function () { o.c.remove(); o.card.style.visibility = ''; o.card.focus({ preventScroll: true }); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 560);
+    if (window.lenis) lenis.start();
+  }
+  cards.forEach(function (card) { card.addEventListener('click', function () { if (!open) show(card); }); });
+  veil.addEventListener('click', hide);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+})();
+
 // Banff: the illustrated animals can be picked up and dragged around; a plain click (no drag) still opens them large
 (function () {
   [].forEach.call(document.querySelectorAll('.illus-animal'), function (el) {
@@ -438,7 +493,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
 
 // case studies: click a result image to see it larger; arrows / swipe to move through them, Esc or click outside to close
 (function () {
-  var figs = [].slice.call(document.querySelectorAll('.step-result figure, .illus-animal'));
+  var figs = [].slice.call(document.querySelectorAll('.step-result figure, .illus-animal, .making-panel, .lb-extra img, .kit-spread .kit-tools, .kit-spread .kit-block'));
   if (!figs.length) return;
   var imgs = figs.map(function (f) { return f.tagName === 'IMG' ? f : f.querySelector('img'); });
   var box = document.createElement('div');
@@ -452,6 +507,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
     '<span class="lb-count"></span>';
   document.body.appendChild(box);
   var big = box.querySelector('img'), count = box.querySelector('.lb-count'), at = 0, last = null;
+  if (imgs.length < 2) { ['.lb-prev', '.lb-next', '.lb-count'].forEach(function (c) { box.querySelector(c).hidden = true; }); }   // a single picture needs no arrows or counter
 
   function show(i) {
     at = (i + imgs.length) % imgs.length;

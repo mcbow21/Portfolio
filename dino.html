@@ -11,12 +11,13 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body id="top">
 
 <header class="nav">
+  <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
   <a href="about.html" data-text="About">About</a>
   <a href="index.html" aria-current="page" data-text="Home">Home</a>
   <a href="connect.html" data-text="Contact">Contact</a>
@@ -35,7 +36,7 @@
       <h2>Services</h2>
       <p>Packaging &amp; Layout Design<br>3D Modeling</p>
     </div>
-    <figure class="case-cover fade"><img src="assets/dino/hero.jpg" alt="Ultimate Dinosaur dig kit box lying flat in soft window light, its navy lid showing a cream Parasaurolophus skeleton"></figure>
+    <figure class="case-cover fade"><img src="assets/dino/hero.jpg" alt="Ultimate Dinosaur dig kit box seen from above, its navy lid showing a cream Parasaurolophus skeleton, with soft window shadows"></figure>
   </section>
 
   <!-- ============ 01 THE BRIEF ============ -->
@@ -89,11 +90,33 @@
   <section class="case-step step-dino-result" data-reveal>
     <div class="step-text">
       <h2 class="step-label">The Result</h2>
-      <p class="step-note">[Result description coming soon]</p>
+      <p class="step-note">The packaging resulted in a scientific and professional look while still creating excitement for a child opening the box. Each side includes useful information to help parents better understand the toy and its educational value. Inside are four key components: the excavation block, digging tools, dinosaur bones to uncover and assemble, and learning cards filled with fun facts about their discovery. Together, these elements create a hands-on educational experience that combines STEM learning with adventure and fun for kids.</p>
       <span class="step-num" aria-hidden="true">04</span>
     </div>
     <div class="box3d fade">
-      <iframe src="assets/dino/box/index.html" title="Ultimate Dinosaur Dig Kit box in 3D. Drag to turn it and open the lid to see the kit inside." loading="lazy"></iframe>
+      <iframe src="assets/dino/box/index.html?v=2" title="Ultimate Dinosaur Dig Kit box in 3D. Drag to turn it and open the lid to see the kit inside." loading="lazy"></iframe>
+    </div>
+    <!-- what's inside: the two learning cards (click to bring one forward, click again to flip it), the dig tools and the excavation block -->
+    <div class="kit-row fade">
+      <div class="flipcards">
+        <button class="fcard fcard-b" type="button" aria-label="Assembly instructions card. Click to look closer, click again to flip it.">
+          <span class="fc-inner"><span class="fc-face fc-front"><img src="assets/dino/cards/assembly-front.jpg" alt="Assembly Instructions card"></span><span class="fc-face fc-back"><img src="assets/dino/cards/assembly-back.jpg" alt="Assembly instructions: discover all the bones, match them, then assemble"></span></span>
+        </button>
+        <button class="fcard fcard-a" type="button" aria-label="Parasaurolophus card. Click to look closer, click again to flip it.">
+          <span class="fc-inner"><span class="fc-face fc-front"><img src="assets/dino/cards/found-front.jpg" alt="You found a Parasaurolophus card"></span><span class="fc-face fc-back"><img src="assets/dino/cards/found-back.jpg" alt="Parasaurolophus facts: first discovery, when it lived, diet, lifestyle, crest, beak, tail and legs"></span></span>
+        </button>
+      </div>
+      <!-- the learning cards also join the enlarged-view carousel (both sides of each) -->
+      <div class="lb-extra" hidden>
+        <img src="assets/dino/cards/found-front.jpg" alt="You found a Parasaurolophus card">
+        <img src="assets/dino/cards/found-back.jpg" alt="Parasaurolophus facts card">
+        <img src="assets/dino/cards/assembly-front.jpg" alt="Assembly Instructions card">
+        <img src="assets/dino/cards/assembly-back.jpg" alt="Assembly instructions: discover, match and assemble the bones">
+      </div>
+      <div class="kit-spread" aria-label="The dig tools and the excavation block">
+        <span class="kit-tools"><img src="assets/dino/kit-tools.png" data-full="assets/dino/kit-tools-upright.png" alt="The dig tools: a brush, a chisel and a wooden hammer"></span>
+        <img class="kit-block" src="assets/dino/kit-block.png" alt="The plaster excavation block the dinosaur bones are buried in">
+      </div>
     </div>
   </section>
 
