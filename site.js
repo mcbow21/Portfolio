@@ -335,9 +335,36 @@ document.querySelectorAll('.typed').forEach(function (el) {
   function prev() { if (current > 0) { current--; turn(leaves[current], false); render(); } }
   nextB.addEventListener('click', next);
   prevB.addEventListener('click', prev);
+  // "back to front cover": the closed book turns over in one motion, like flipping a real book onto its front,
+  // instead of riffling back through every page. Halfway (edge-on) the pages reset to the front out of sight.
   restart.addEventListener('click', function () {
-    var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    (function step() { if (current > 0) { prev(); setTimeout(step, quick ? 0 : 70); } })();
+    if (current !== N || book.classList.contains('flipping-over')) return;
+    function reset() {
+      book.classList.add('no-turn');
+      leaves.forEach(function (l) { l.classList.remove('flipped', 'turning'); });
+      busy = 0; current = 0; z(); render();
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); book.getBoundingClientRect(); book.classList.remove('no-turn'); return; }
+    var half = 420;
+    book.classList.add('flipping-over');
+    book.style.transformOrigin = '25% 50%';                  // spin around the middle of the visible back cover
+    book.style.transition = 'transform ' + half + 'ms cubic-bezier(.5, 0, .75, .3)';
+    book.style.transform = 'translateX(25%) rotateY(90deg)';
+    setTimeout(function () {
+      reset();
+      book.style.transition = 'none';
+      book.style.transformOrigin = '75% 50%';                // the front cover sits on the other half, same spot on screen
+      book.style.transform = 'translateX(-25%) rotateY(-90deg)';
+      book.getBoundingClientRect();
+      book.classList.remove('no-turn');
+      book.style.transition = 'transform ' + half + 'ms cubic-bezier(.25, .7, .5, 1)';
+      book.style.transform = 'translateX(-25%) rotateY(0deg)';
+      setTimeout(function () {
+        book.style.transition = 'none'; book.style.transform = ''; book.style.transformOrigin = '';
+        book.getBoundingClientRect(); book.style.transition = '';
+        book.classList.remove('flipping-over');
+      }, half + 30);
+    }, half);
   });
   stage.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }

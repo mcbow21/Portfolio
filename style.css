@@ -179,7 +179,7 @@ a { color: inherit; text-decoration: none; }
 /* let the long rotating words run toward the right edge; still clip top/bottom for the swipe-up */
 .statement .mask { overflow: visible; clip-path: inset(0 -100vw 0 0); }
 .statement {
-  font-size: calc(120 * var(--px));
+  font-size: calc(96 * var(--px));
   line-height: 1;
   margin-left: calc(-3 * var(--px));   /* optically lines the W up with the text below */
   white-space: nowrap;
@@ -948,19 +948,15 @@ html.lenis, html.lenis body { height: auto; }
 .case-dino .case-info p + h2 { margin-top: calc(29 * var(--px)); }
 /* Banff: the brief mood board is as tall as the vision palette below it */
 .case-banff .step-brief figure { height: calc(789 * var(--px)); }
-/* Banff 03: the Fairmont sits in a sage box; the elk, moose and sheep spill over its bottom edge like cutouts.
+/* Banff 03: the Fairmont illustration on the page; the elk, moose and sheep sit below it like cutouts.
    Positions are in the 882-wide work units, like every other step */
-.illus { position: relative; height: calc(1384 * var(--px)); }
-.illus-box {
-  position: relative; height: calc(789 * var(--px)); background: #B2C2BA; overflow: hidden;
-  border-radius: calc(30 * var(--px) / var(--work));
-  box-shadow: 0 1px 2px rgba(46,40,36,.12), 0 6px 14px rgba(46,40,36,.12), 0 18px 36px rgba(46,40,36,.10);
-}
-.illus-box img { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(652 * var(--px)); object-fit: cover; object-position: 50% 100%; }
+.illus { position: relative; height: calc(1184 * var(--px)); }
+.illus-box { position: relative; height: calc(789 * var(--px)); }   /* no box: the Fairmont sits straight on the page */
+.illus-box img { position: absolute; left: 6%; top: calc(30 * var(--px)); width: 88%; height: auto; border-radius: 0 0 calc(30 * var(--px) / var(--work)) calc(30 * var(--px) / var(--work)); filter: drop-shadow(0 6px 10px rgba(46,40,36,.18)); }
 .illus > img { position: absolute; height: auto; filter: drop-shadow(0 6px 10px rgba(46,40,36,.18)); }
-.illus-elk { left: calc(-450 * var(--px)); top: calc(940 * var(--px)); width: calc(400 * var(--px)); }
-.illus-moose { left: calc(-13 * var(--px)); top: calc(968 * var(--px)); width: calc(430 * var(--px)); }
-.illus-sheep { left: calc(530 * var(--px)); top: calc(986 * var(--px)); width: calc(310 * var(--px)); }
+.illus-elk { left: calc(-450 * var(--px)); top: calc(740 * var(--px)); width: calc(400 * var(--px)); }
+.illus-moose { left: calc(-13 * var(--px)); top: calc(768 * var(--px)); width: calc(430 * var(--px)); }
+.illus-sheep { left: calc(530 * var(--px)); top: calc(786 * var(--px)); width: calc(310 * var(--px)); }
 /* the animals sit in a row under the hotel: they grow a touch on hover, can be dragged around, and a click opens them large */
 .illus-animal {
   cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none;
@@ -970,7 +966,7 @@ html.lenis, html.lenis body { height: auto; }
 .illus-animal:hover, .illus-animal:focus-visible { scale: 1.06; }
 .illus-animal.dragging { cursor: grabbing; scale: 1.08; z-index: 3; filter: drop-shadow(0 14px 18px rgba(46,40,36,.25)); }
 /* Banff 04: the 3D fold-out poster sits beside the text (drawn at real size, not zoomed, so the canvas maps 1:1) */
-.case-step > .fold { zoom: 1; width: calc(700 * var(--px)); margin-left: 0;   /* starts at the work column so the poster never draws over the description */ display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
+.case-step > .fold { zoom: 1; width: calc(700 * var(--px)); margin-left: 0; margin-top: calc(-75 * var(--px));   /* folded poster lines up with the top of "The Result" */   /* starts at the work column so the poster never draws over the description */ display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
 .fold-view { position: relative; height: calc(640 * var(--px)); }
 .fold-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline: none;
   filter: drop-shadow(0 18px 20px rgba(46, 40, 36, .22)); }
@@ -986,6 +982,10 @@ html.lenis, html.lenis body { height: auto; }
   transition: background-color .3s ease, color .3s ease;
 }
 .fold-zoom button:hover { background: var(--brown); color: var(--cream); }
+/* the same soft 360° badge as under the dino box: dark brown at 50%, 12 pt regular, small rounded arrows */
+.badge360 { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--brown); opacity: .5; }
+.badge360 span { font: 400 12px/1 var(--sans); letter-spacing: .02em; }
+.badge360 svg { display: block; width: 46px; overflow: visible; }
 .fold-bar { text-align: center; font-family: var(--sans); text-transform: uppercase; font-weight: 400; font-size: calc(13 * var(--px)); opacity: .55; }
 /* Banff: seven colours, ivory specimen panel */
 .step-banff-vision .palette { grid-template-rows: repeat(7, 1fr); }
@@ -1074,6 +1074,8 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
   transition: transform var(--turn) var(--gease); cursor: pointer;
 }
 .gleaf.flipped { transform: rotateY(-180deg); }
+.gbook.no-turn .gleaf, .gbook.no-turn .gedges { transition: none !important; }   /* pages reset instantly mid-flip */
+.gbook-stage:has(.gbook.flipping-over) { perspective: calc(2400 * var(--px)); }   /* depth for the whole-book turn */
 .gface { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #efe9e1; }
 .case .gface img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
 .gface.back { transform: rotateY(180deg); }
@@ -1105,6 +1107,7 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
 }
 .gbook-nav .grestart:hover { background: var(--brown); color: var(--cream); }
 .gbook-nav .grestart[hidden] { display: none; }
+.gbook-nav .gcount { display: none; }   /* just the arrows, no page numbers */
 
 /* small outlined description under each step title */
 .step-note {

@@ -220,15 +220,15 @@ var Fold = (function () {
     }
 
     var tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    var step = 0, target = 0, T = 0, dist = 10;
+    var step = 0, target = 0, T = 0, dist = 10, tFrom = 0, tTo = 0, tStart = 0, tDur = 1;
     // zoom: 1 = whole piece in view; smaller = closer. While zoomed in, dragging pans instead of rotating
-    var zoomF = 1, panX = 0, panY = 0, ZMIN = 0.3, ZMAX = 1.6;
+    var zoomF = 1, panX = 0, panY = 0, ZMIN = 1, ZMAX = 1;   // zoom turned off in the portfolio
     var pointers = new Map(), pinchD = 0;
     var dragging = false, moved = 0, t0 = 0, lx = 0, ly = 0, vx = 0, vy = 0, resetting = false;
     var qx = new THREE.Quaternion(), qy = new THREE.Quaternion();
     var AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
 
-    function go(s) { step = s; target = s; resetting = true; vx = vy = 0; zoomF = 1; panX = panY = 0; canvas.setAttribute('aria-label', 'Beautiful Banff folding poster: ' + STEPS[step].name + ', step ' + (step + 1) + ' of 4. Drag to rotate; click to unfold.'); }
+    function go(s) { step = s; target = s; resetting = true; vx = vy = 0; zoomF = 1; panX = panY = 0; canvas.setAttribute('aria-label', 'Beautiful Banff folding poster: ' + STEPS[step].name + ', step ' + (step + 1) + ' of 4. Drag to rotate; tap to unfold.'); }
     canvas.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); if (step < 3) go(step + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, step - 1)); }
@@ -335,12 +335,14 @@ var Fold = (function () {
     function frame(now) {
       if (!visible) { running = false; return; }
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (T !== target) {
-        if (reduce) { T = target; }
+      // smooth unfold: each move to a new step eases in and out over a fixed time instead of moving at a constant speed
+      if (target !== tTo) { tFrom = T; tTo = target; tStart = now; tDur = (target < T ? Math.min(3, 1.4 + 0.55 * (T - target)) : Math.min(2.4, 1.15 + 0.45 * (target - T))) * 1000; }   // folding up takes a little longer
+      if (T !== tTo) {
+        if (reduce) { T = tTo; }
         else {
-          var speed = Math.abs(target - T) > 1.2 ? 2.4 : 0.75;
-          var stp = speed * dt;
-          if (Math.abs(target - T) <= stp) T = target; else T += Math.sign(target - T) * stp;
+          var p = Math.min(1, (now - tStart) / tDur);
+          var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          T = p >= 1 ? tTo : tFrom + (tTo - tFrom) * e;
         }
       }
       setPose(T);
@@ -349,7 +351,11 @@ var Fold = (function () {
         rig.quaternion.slerp(restQ, reduce ? 1 : 0.1);
         if (rig.quaternion.angleTo(restQ) < 0.003) { rig.quaternion.copy(restQ); resetting = false; }
       }
-      dist += (wantDist() - dist) * (reduce ? 1 : 0.14);
+      // camera glides at the same pace on any screen; while the poster is moving it may pull back but never pushes in,
+      // so when it folds up the view stays zoomed out for the first half, then settles in while it finishes
+      var want = wantDist(), moving = T !== tTo && (now - tStart) / tDur < .5;   // start settling in about halfway through the fold
+      if (moving && want < dist) want = dist;
+      dist += (want - dist) * (reduce ? 1 : 1 - Math.exp(-dt * (moving ? 5 : 2.6)));
       camera.position.set(panX, panY, dist);
       camera.lookAt(panX, panY, 0);
       renderer.render(scene, camera);
