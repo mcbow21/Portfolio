@@ -17,7 +17,9 @@
   --tight: -0.04em;   /* heading letter spacing (-4) */
 
   --px: calc(min(100vw, 1680px) / 1440);
-  --edge: calc(56 * var(--px));   /* page side margin (was 82) */
+  --gutter: max(0px, (100vw - 1680px) / 2);   /* on screens wider than the design's max, the extra space is split evenly so everything stays centred */
+  --edge0: calc(124 * var(--px));   /* one side margin for every page (about 8.6% of the width), scaling with the screen */
+  --edge: calc(var(--edge0) + var(--gutter));
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -85,7 +87,7 @@ a { color: inherit; text-decoration: none; }
 }
 .name .mask > span { text-shadow: 0 -1px 0 rgba(255, 255, 255, .55); }
 .name {
-  font-size: calc(310 * var(--px));
+  font-size: calc(290 * var(--px));   /* the name spans exactly edge to edge */
   line-height: 1;
   margin-top: calc(57 * var(--px));
   white-space: nowrap;
@@ -125,7 +127,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- SCROLLING STRIP ---------- */
 .strip {
-  margin-top: calc(134 * var(--px));   /* matches the gap above "check out my recent work" */
+  margin-top: calc(96 * var(--px));   /* carousel sits closer under "check out my recent work" */
   padding: calc(16 * var(--px)) 0 calc(44 * var(--px));   /* room below for the shadows */
   margin-bottom: calc(-28 * var(--px));
   overflow: hidden;
@@ -173,7 +175,7 @@ a { color: inherit; text-decoration: none; }
 .mock img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* ---------- WHERE DESIGN MEETS FUNCTION ---------- */
-.purpose { margin: calc(60 * var(--px)) 0 0 calc(60 * var(--px)); }
+.purpose { margin: calc(120 * var(--px)) var(--edge) 0; }   /* more room under the carousel */
 /* let the long rotating words run toward the right edge; still clip top/bottom for the swipe-up */
 .statement .mask { overflow: visible; clip-path: inset(0 -100vw 0 0); }
 .statement {
@@ -207,8 +209,8 @@ a { color: inherit; text-decoration: none; }
   grid-template-columns: repeat(2, 1fr);
   column-gap: calc(41 * var(--px));
   row-gap: calc(42 * var(--px));
-  margin-top: calc(100 * var(--px));
-  width: calc(1320 * var(--px));   /* 2x2 cards now run between the narrower side margins */
+  margin-top: calc(70 * var(--px));   /* straight under the headline, like the mockup */
+  width: 100%;   /* the 2x2 runs edge to edge between the page margins */
 }
 /* the 5th card sits centred under the 2 x 2 */
 .cards .card-fifth { grid-column: 1 / -1; justify-self: center; width: calc((100% - 41 * var(--px)) / 2); }
@@ -281,6 +283,8 @@ a { color: inherit; text-decoration: none; }
 
 /* footer: a cream bar (back to top on the left, the menu on the right) above a brown band
    with a huge near-black "mb." in its bottom-left */
+/* About and Contact: wider side margins (about 8.6% of the width), applied to the menu line, content and footer bar */
+.foot-bar { padding: 0 var(--edge); }
 .footer { margin-top: calc(131 * var(--px)); }
 .case ~ .footer { margin-top: calc(131 * var(--px)); }
 .foot-bar {
@@ -320,7 +324,7 @@ a { color: inherit; text-decoration: none; }
 }
 /* everything in the bio is laid out at full design size, then shrunk to 85%
    toward the centre and up toward the menu so it feels less sprawling */
-.bio { position: absolute; inset: 0; }
+.bio { position: absolute; inset: 0 var(--gutter); }
 .bio > * { position: absolute; }
 .about-top > .nav { position: relative; z-index: 1; }
 
@@ -645,11 +649,11 @@ a { color: inherit; text-decoration: none; }
   height: calc(397 * var(--px));      /* band bottom → last pill bottom */
 }
 .next-title {
-  position: absolute; left: calc(195 * var(--px)); top: calc(137 * var(--px));
+  position: absolute; left: calc(195 * var(--px) + var(--gutter)); top: calc(137 * var(--px));
   font-size: calc(120 * var(--px)); line-height: .91;
 }
 .next-links {
-  position: absolute; left: calc(522 * var(--px)); top: calc(108 * var(--px));
+  position: absolute; left: calc(522 * var(--px) + var(--gutter)); top: calc(108 * var(--px));
   width: calc(723 * var(--px));
   list-style: none;
 }
@@ -820,7 +824,7 @@ html.lenis, html.lenis body { height: auto; }
 /* intro: big serif title, project notes, cover photo on the right */
 .case-hero { position: relative; height: calc(861 * var(--px)); }
 .case-title {
-  position: absolute; left: calc(87 * var(--px)); top: calc(147 * var(--px));
+  position: absolute; left: var(--edge); top: calc(147 * var(--px));
   font-family: var(--serif); font-weight: 400; letter-spacing: var(--tight);
   font-size: calc(128 * var(--px)); line-height: .9;
 }
@@ -828,7 +832,7 @@ html.lenis, html.lenis body { height: auto; }
 .case-title .it { font-style: italic; }
 .case-title .it { --d: .12s; }
 .case-info {
-  position: absolute; left: calc(91 * var(--px)); bottom: calc(-6 * var(--px));   /* baseline of the last line sits level with the bottom of the cover photo */
+  position: absolute; left: calc(var(--edge) + 4 * var(--px)); bottom: calc(-6 * var(--px));   /* baseline of the last line sits level with the bottom of the cover photo */
   width: calc(345 * var(--px));
   --d: .35s;
 }
@@ -836,8 +840,8 @@ html.lenis, html.lenis body { height: auto; }
 .case-info p { margin-top: calc(26 * var(--px)); font-size: calc(24.5 * var(--px)); line-height: calc(29 * var(--px)); }
 .case-info p + h2 { margin-top: calc(70 * var(--px)); }
 .case-cover {
-  position: absolute; left: calc(589 * var(--px)); top: calc(152 * var(--px));
-  width: calc(759 * var(--px)); height: calc(709 * var(--px));
+  position: absolute; left: calc(589 * var(--px) + var(--gutter)); top: calc(152 * var(--px));
+  width: calc(1440 * var(--px) - var(--edge0) - 589 * var(--px)); height: calc(709 * var(--px));   /* right edge on the page margin */
   --d: .2s;
 }
 
@@ -846,7 +850,7 @@ html.lenis, html.lenis body { height: auto; }
    is drawn at 67.5% (zoom) of its original 882 width, so all sections share one size */
 .case-step {
   --work: .675;
-  position: relative; width: calc(901 * var(--px)); margin: calc(100 * var(--px)) 0 0 calc(269 * var(--px));
+  position: relative; width: calc(901 * var(--px)); margin: calc(100 * var(--px)) 0 0 calc(269 * var(--px) + var(--gutter));
   display: grid; grid-template-columns: calc(280 * var(--px)) calc(595 * var(--px));
   column-gap: calc(26 * var(--px)); align-items: start;
 }
@@ -1004,7 +1008,7 @@ html.lenis, html.lenis body { height: auto; }
 /* under the box, a wide row of what's inside: learning cards | dig tools | excavation block (laid out like the mockup) */
 .case-step > .kit-row {
   zoom: 1; grid-column: 1 / -1; grid-row: 2;
-  width: calc(1200 * var(--px)); margin: calc(70 * var(--px)) 0 0 calc(-149 * var(--px));   /* centred on the page, wider than the text block */
+  width: calc(1440 * var(--px) - 2 * var(--edge0)); margin: calc(70 * var(--px)) 0 0 calc(var(--edge0) - 269 * var(--px));   /* edge to edge between the page margins */
   display: grid; grid-template-columns: 49% 51%; align-items: center;
 }
 .flipcards { position: relative; aspect-ratio: 415 / 315; }
@@ -1178,7 +1182,7 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
   .fold-view { height: 70vw; }
   .fold-bar { font-size: 11px; }
 
-  :root { --px: calc(100vw / 760); --edge: 16px; }
+  :root { --px: calc(100vw / 760); --edge0: 16px; --gutter: 0px; }
   .nav { font-size: 11px; }
   .role { font-size: 12px; }
   .purpose { margin-inline: 16px; }
@@ -1308,7 +1312,7 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
 .connect-title .mask + .mask { --d: .12s; }
 .connect-title .it { font-style: italic; }   /* “Let’s” in italic, like “Meet the” */
 .connect-title .mask { padding-right: .12em; margin-right: -.12em; }
-.connect-text { --d: .3s; margin-top: calc(66 * var(--px)); max-width: calc(330 * var(--px)); font-size: calc(22 * var(--px)); line-height: 1.15; }
+.connect-text { --d: .3s; margin-top: calc(66 * var(--px)); max-width: calc(330 * var(--px)); font-size: calc(14 * var(--px)); line-height: 1.45; }   /* 14 pt */
 .connect-text p + p { margin-top: 1.15em; }
 
 .connect-form { --d: .4s; max-width: calc(760 * var(--px)); padding-top: calc(24 * var(--px)); }
@@ -1397,8 +1401,8 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
 /* a wide espresso pill: title + "More about me" stacked on the left, three photos in a row on the right */
 .behind {
   position: relative; display: flex; align-items: center;
-  width: calc(1258 * var(--px)); margin: calc(140 * var(--px)) auto 0;
-  padding: calc(73 * var(--px)) calc(98 * var(--px)) calc(73 * var(--px)) calc(143 * var(--px));
+  margin: calc(140 * var(--px)) var(--edge) 0;   /* between the page margins */
+  padding: calc(73 * var(--px)) calc(80 * var(--px)) calc(73 * var(--px)) calc(112 * var(--px));
   background: var(--brown); color: var(--cream);
   border-radius: calc(150 * var(--px));
 }
