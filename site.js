@@ -48,9 +48,11 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
 (function () {
   var strip = document.getElementById('work');
   if (!strip) return;
+  // centre "check out my recent work" + the carousel together, so both are fully on screen
   function centre(smooth) {
-    var r = strip.getBoundingClientRect();
-    var y = window.scrollY + r.top - (window.innerHeight - r.height) / 2;
+    var peek = document.querySelector('.peek'), card = strip.querySelector('.mock');
+    var top = (peek || strip).getBoundingClientRect().top, bottom = (card || strip).getBoundingClientRect().bottom;
+    var y = window.scrollY + top - (window.innerHeight - (bottom - top)) / 2;
     smoothTo(Math.max(0, y), !smooth);
   }
   document.querySelectorAll('a[href="#work"]').forEach(function (a) {

@@ -18,7 +18,7 @@
 
   --px: calc(min(100vw, 1680px) / 1440);
   --gutter: max(0px, (100vw - 1680px) / 2);   /* on screens wider than the design's max, the extra space is split evenly so everything stays centred */
-  --edge0: calc(124 * var(--px));   /* one side margin for every page (about 8.6% of the width), scaling with the screen */
+  --edge0: calc(76 * var(--px));   /* one side margin for every page (about 5.3% of the width), scaling with the screen */
   --edge: calc(var(--edge0) + var(--gutter));
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -87,7 +87,7 @@ a { color: inherit; text-decoration: none; }
 }
 .name .mask > span { text-shadow: 0 -1px 0 rgba(255, 255, 255, .55); }
 .name {
-  font-size: calc(290 * var(--px));   /* the name spans exactly edge to edge */
+  font-size: calc(313 * var(--px));   /* the name spans exactly edge to edge */
   line-height: 1;
   margin-top: calc(57 * var(--px));
   white-space: nowrap;
@@ -127,7 +127,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- SCROLLING STRIP ---------- */
 .strip {
-  margin-top: calc(96 * var(--px));   /* carousel sits closer under "check out my recent work" */
+  margin-top: calc(30 * var(--px));   /* carousel sits close under "check out my recent work" so both fit on screen together */
   padding: calc(16 * var(--px)) 0 calc(44 * var(--px));   /* room below for the shadows */
   margin-bottom: calc(-28 * var(--px));
   overflow: hidden;
@@ -1044,6 +1044,26 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
 .kit-spread .kit-tools img { position: static; width: 100%; transform: rotate(-106deg) scaleX(-1); }   /* stood up, heads at the top, leaning left */
 @media (max-width: 700px) {
   .case-step > .kit-row { width: auto; margin: 40px 0 0; grid-template-columns: 1fr; gap: 24px; }
+}
+/* every project: every step image is exactly as wide as the big intro picture and lines up under it
+   (text stays where it was; the image column runs from 589 to the right margin) */
+@media (min-width: 701px) {
+  .case .case-step {
+    --work: calc((1440 - 589 - 76) / 882);   /* 775 / 882 at the current margin */
+    width: calc(1440 * var(--px) - 2 * var(--edge0)); margin-left: var(--edge);   /* margin to margin, like the intro: text under the project text, images under the cover */
+    grid-template-columns: calc(345 * var(--px)) 1fr; column-gap: calc(589 * var(--px) - var(--edge0) - 345 * var(--px));
+  }
+  .case .case-step > .step-result-grid { width: calc((1440 * var(--px) - 2 * var(--edge0)) / var(--work)); }
+  .case .case-step.step-guide > .gbook-wrap { width: calc(1440 * var(--px) - var(--edge0) - 589 * var(--px)); }
+  .case .gbook { transform: translateX(calc((720 - 589) * var(--px) - (1440 * var(--px) - var(--edge0) - 589 * var(--px)) / 2)); }
+  .case .gbook.closed-front { transform: translateX(-25%); }
+  .case .gbook.closed-back { transform: translateX(25%); }
+  .case .gbook-nav { translate: calc((720 - 589) * var(--px) - (1440 * var(--px) - var(--edge0) - 589 * var(--px)) / 2) 0; }
+  .case .gbook-wrap.is-closed .gbook-nav { translate: none; }
+  .case .case-step > .fold, .case .case-step > .box3d { width: calc(1440 * var(--px) - var(--edge0) - 589 * var(--px)); }
+  .case .case-step > .kit-row { width: 100%; margin-left: 0; }
+  /* the Result collage: first three columns = description + gap, so the photos beside it start at 589 like every other image */
+  .case .step-result .grid { grid-template-columns: repeat(3, calc((589 * var(--px) - var(--edge0)) / var(--work) / 3 - 16 * var(--px))) repeat(6, 1fr); }
 }
 .step-dino-vision .palette { grid-template-rows: repeat(6, 1fr); }
 .step-dino-vision .type-specimen { background: #FCF2DA; }
