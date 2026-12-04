@@ -40,18 +40,19 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   };
   var started = false;
   var start = function () { if (!started) { started = true; requestAnimationFrame(go); } };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
-  setTimeout(start, 1500); // fallback if fonts are slow
+  var loader = window.loaderDone || Promise.resolve();   // on the home page, wait for the opening loader to drop away
+  Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), loader]).then(start);
+  loader.then(function () { setTimeout(start, 1500); }); // fallback if fonts are slow
 })();
 
 // "check out my recent work" / Work links: scroll so the carousel sits in the middle of the screen
 (function () {
   var strip = document.getElementById('work');
   if (!strip) return;
-  // centre "check out my recent work" + the carousel together, so both are fully on screen
+  // centre the carousel itself on the screen
   function centre(smooth) {
-    var peek = document.querySelector('.peek'), card = strip.querySelector('.mock');
-    var top = (peek || strip).getBoundingClientRect().top, bottom = (card || strip).getBoundingClientRect().bottom;
+    var card = strip.querySelector('.mock');
+    var r = (card || strip).getBoundingClientRect(), top = r.top, bottom = r.bottom;
     var y = window.scrollY + top - (window.innerHeight - (bottom - top)) / 2;
     smoothTo(Math.max(0, y), !smooth);
   }
@@ -111,6 +112,15 @@ document.querySelectorAll('.typed').forEach(function (el) {
   var BASE = 100;           // pixels per second
   var SLOW = BASE * 0.25;   // speed while hovering
   var speed = BASE, target = BASE, x = 0, last = performance.now();
+  // start with the first picture (the ba.be.O sign) in the middle of the screen; the end of the loop fills in to its left
+  (function () {
+    var first = track.querySelector('.mock'), half = track.scrollWidth / 2;
+    if (!first || !half) return;
+    var c = first.offsetLeft + first.offsetWidth / 2;
+    x = window.innerWidth * .5 - c;
+    while (x > 0) x -= half;
+    track.style.transform = 'translate3d(' + x + 'px,0,0)';
+  })();
   strip.addEventListener('mouseenter', function () { target = SLOW; });
   strip.addEventListener('mouseleave', function () { target = BASE; });
   function frame(now) {
@@ -488,41 +498,10 @@ document.querySelectorAll('.typed').forEach(function (el) {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 })();
 
-// Banff: the illustrated animals can be picked up and dragged around; a plain click (no drag) still opens them large
-(function () {
-  [].forEach.call(document.querySelectorAll('.illus-animal'), function (el) {
-    el.draggable = false;
-    var sx, sy, bx = 0, by = 0, moved = false, down = false;
-    // the work column is drawn zoomed, so screen pixels are divided by that zoom to move the right amount
-    function zoom() { return parseFloat(getComputedStyle(el.parentElement).zoom) || 1; }
-    el.addEventListener('pointerdown', function (e) {
-      down = true; moved = false; sx = e.clientX; sy = e.clientY;
-      el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!moved && Math.hypot(dx, dy) < 4) return;
-      moved = true; el.classList.add('dragging');
-      var z = zoom();
-      el.style.setProperty('--dx', (bx + dx / z) + 'px');
-      el.style.setProperty('--dy', (by + dy / z) + 'px');
-    });
-    function up(e) {
-      if (!down) return;
-      down = false; el.classList.remove('dragging');
-      if (moved) { var z = zoom(); bx += (e.clientX - sx) / z; by += (e.clientY - sy) / z; }
-    }
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    // swallow the click that ends a drag so it doesn't open the large view
-    el.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
-  });
-})();
 
 // case studies: click a result image to see it larger; arrows / swipe to move through them, Esc or click outside to close
 (function () {
-  var figs = [].slice.call(document.querySelectorAll('.step-result figure, .illus-animal, .making-panel, .lb-extra img, .kit-spread .kit-tools, .kit-spread .kit-block'));
+  var figs = [].slice.call(document.querySelectorAll('.step-result figure:not(.app-ph), .illus-animal, .making-panel, .lb-extra img, .kit-spread .kit-tools, .kit-spread .kit-block'));
   if (!figs.length) return;
   var imgs = figs.map(function (f) { return f.tagName === 'IMG' ? f : f.querySelector('img'); });
   var box = document.createElement('div');
@@ -683,4 +662,23 @@ document.querySelectorAll('.typed').forEach(function (el) {
       '&body=' + encodeURIComponent(lines.join('\n\n'));
     note.textContent = 'Your email app should open with everything filled in. Just press send!';
   });
+})();
+
+// Home: "Check out my recent work!" fades away as you scroll down toward the carousel (and back in on the way up)
+(function () {
+  var peek = document.querySelector('.hero .peek');
+  if (!peek) return;
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var vh = window.innerHeight, top = peek.getBoundingClientRect().top + window.scrollY;
+    var startY = Math.max(0, top - vh * .78), endY = top - vh * .42;   // fades while it rises from ~78% to ~42% down the screen
+    var t = endY > startY ? (window.scrollY - startY) / (endY - startY) : 0;
+    t = Math.max(0, Math.min(1, t));
+    peek.style.opacity = (1 - t).toFixed(3);
+    peek.style.pointerEvents = t > .95 ? 'none' : '';
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
 })();

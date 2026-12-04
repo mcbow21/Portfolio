@@ -11,10 +11,51 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=97">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body id="top">
+<!-- opening loader: the designs flick by in a growing card, then the whole screen drops away to reveal the home page (once per visit) -->
+<div class="loader" aria-hidden="true">
+  <div class="loader-card">
+    <img src="assets/loader/5-cap.jpg" alt="">
+    <img src="assets/loader/4-dino.jpg" alt="">
+    <img src="assets/loader/1-zine.jpg" alt="">
+    <img src="assets/loader/2-banff.jpg" alt="">
+    <img src="assets/loader/3-babeo.jpg" alt="">
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.querySelector('.loader');
+  var skip = window.matchMedia('(prefers-reduced-motion: reduce)').matches ;
+  try { if (sessionStorage.getItem('mb-loaded')) skip = true; sessionStorage.setItem('mb-loaded', '1'); } catch (e) {}
+  if (skip) { el.remove(); window.loaderDone = Promise.resolve(); return; }
+  document.documentElement.classList.add('is-loading');
+  var card = el.querySelector('.loader-card'), imgs = [].slice.call(card.querySelectorAll('img'));
+  // one timeline, drawn frame by frame: the card grows from a dot while the designs flick by,
+  // then the whole screen drops off the bottom to reveal the page
+  var GROW = 1500, HOLD = 1550, DROP = 850, STEP = 300;
+  var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  var grow = function (t) { return 1 - Math.pow(1 - t, 2.2); };   // starts moving straight away, settles gently
+  window.loaderDone = new Promise(function (done) {
+    var t0 = null, released = false;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      var t = now - t0;
+      var g = grow(Math.min(1, t / GROW));
+      imgs.forEach(function (img, i) { if (t >= i * STEP) img.classList.add('on'); });
+      var d = t > HOLD ? inOut(Math.min(1, (t - HOLD) / DROP)) : 0;
+      if (d > 0 && !released) { released = true; document.documentElement.classList.remove('is-loading'); done(); }
+      card.style.transform = 'translateY(' + (d * 30) + 'vh) scale(' + ((.03 + .97 * g) * (1 + .18 * d)) + ')';
+      el.style.transform = 'translateY(' + (d * 100) + '%)';
+      if (t < HOLD + DROP) requestAnimationFrame(frame); else el.remove();
+    }
+    requestAnimationFrame(frame);
+    setTimeout(function () { if (!released) { released = true; document.documentElement.classList.remove('is-loading'); done(); } if (el.parentNode) el.remove(); }, HOLD + DROP + 1500);   // safety net
+  });
+})();
+</script>
 
 <!-- ============ NAV ============ -->
 <header class="nav">
@@ -30,8 +71,9 @@
     <h1 class="name"><span class="mask"><span>Mia Bowman</span></span></h1>
     <p class="role" aria-label="Graphic Design, UX/UI Design, Design Systems, Layout, Product Design, Responsive Design, Content Creation"><span class="mask"><span><span class="role-track" aria-hidden="true"><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span><span class="role-set">Graphic Design | UX/UI Design | Design Systems | Layout | Product Design | Responsive Design | Content Creation |</span></span></span></span></p>
 
+
     <a class="peek" href="#work">
-      <span><span class="mask"><span>check out my<br>recent work</span></span></span>
+      <span><span class="mask"><span>Check out my<br>recent work!</span></span></span>
     </a>
   </section>
 
@@ -42,11 +84,18 @@
         <figure class="mock"><img src="assets/carousel/1-sign.jpg" alt="ba.be.O sign on an ivy-covered brick wall"></figure>
         <figure class="mock"><img src="assets/carousel/2-banff.jpg" alt="Beautiful Banff poster, front and back, floating"></figure>
         <figure class="mock"><img src="assets/carousel/4-baby.jpg" alt="Baby in a blue ba.be.O knot hat"></figure>
+        <figure class="mock"><img src="assets/carousel/k3-cap.jpg?v=3" alt="White snapback cap with the Kids Day Out smiley face"></figure>
         <figure class="mock"><img src="assets/carousel/3-dino.jpg" alt="Ultimate Dinosaur dig kit box"></figure>
+        <figure class="mock"><img src="assets/carousel/k2-sign.jpg" alt="Kids Day Out sign on a warm wooden wall"></figure>
         <figure class="mock"><img src="assets/carousel/6-window.jpg" alt="ba.be.O logo on a shop window"></figure>
+        <figure class="mock"><img src="assets/carousel/k7-cards.jpg?v=3" alt="Stack of Kids Day Out business cards"></figure>
         <figure class="mock"><img src="assets/carousel/5-zine.jpg" alt="Baskerville mini zine pages"></figure>
+        <figure class="mock"><img src="assets/carousel/k6-window.jpg" alt="Kids Day Out logo on a front shop window"></figure>
         <figure class="mock"><img src="assets/carousel/9-blanket.jpg" alt="Rolled ba.be.O knit blankets"></figure>
+        <figure class="mock"><img src="assets/carousel/k4-shirt.jpg" alt="Gray t-shirt with the white Kids Day Out mark"></figure>
         <figure class="mock"><img src="assets/carousel/7-postcard.jpg" alt="Beautiful Banff postcard, opened"></figure>
+        <figure class="mock"><img src="assets/carousel/k8-banners.jpg?v=3" alt="Two Kids Day Out roll-up banners: patterned and solid red"></figure>
+        <figure class="mock"><img src="assets/carousel/z2-cards.jpg?v=3" alt="Baskerville mini zine pages laid out in rows, gray and gold"></figure>
       </div>
     </div>
   </section>
@@ -68,11 +117,14 @@
         <img src="assets/dino/cover.jpg" alt="">
         <span class="project-cap" aria-hidden="true"><span class="project-name">3D Dino Dig Kit</span><span class="project-type">Packaging &amp; 3D Modeling</span></span>
       </a>
-      <figure class="mock"></figure>
-      <div class="mock project card-fifth" tabindex="0" aria-label="Mini Zine: Typography and Layout">
+      <a class="mock project" href="kdo.html" aria-label="Kids Day Out: Branding and Visual Identity">
+        <img src="assets/kdo/cover.jpg" alt="">
+        <span class="project-cap" aria-hidden="true"><span class="project-name">Kids Day Out</span><span class="project-type">Branding &amp; Visual Identity</span></span>
+      </a>
+      <a class="mock project card-fifth" href="zine.html" aria-label="Mini Zine: Typography and Layout">
         <img src="assets/baskerville/cover.jpg" alt="">
         <span class="project-cap" aria-hidden="true"><span class="project-name">Mini Zine</span><span class="project-type">Typography &amp; Layout</span></span>
-      </div>
+      </a>
     </div>
   </section>
 
@@ -91,7 +143,7 @@
 
   <!-- ============ WHAT'S NEXT ============ -->
   <section class="next" data-reveal>
-    <h2 class="next-title"><span class="mask"><span>Whats<br>next?</span></span></h2>
+    <h2 class="next-title"><span class="mask"><span>What’s<br>next?</span></span></h2>
     <ul class="next-links">
       <li class="fade"><a href="mailto:miabowmandesign@gmail.com"><span>Let’s connect</span><span>miabowmandesign@gmail.com</span></a></li>
       <li class="fade"><a href="https://www.instagram.com/miacbowman/" target="_blank" rel="noopener"><span>Instagram</span><span>@miacbowman</span></a></li>
@@ -115,6 +167,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="site.js?v=21"></script>
+<script src="site.js?v=30"></script>
 </body>
 </html>

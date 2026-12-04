@@ -1,0 +1,251 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Baskerville Zine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&display=swap">
+<style>
+/* Layout: one sheet of paper, 8 hinged panels with a centre slit, floating on a transparent ground. */
+:root {
+  --ink: #3a3a3c;
+  --ink-soft: #8a857a;
+  --gold: #b08a35;
+  --paper: #f1eee8;
+  --serif: "Libre Baskerville", Baskerville, "Baskerville Old Face", Georgia, serif;
+}
+
+html, body { height: 100%; background: transparent; }
+body {
+  margin: 0; color: var(--ink); font-family: var(--serif); overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+.scene {
+  position: relative; width: 100%; height: min(78vh, 760px);
+  cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
+}
+.scene:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 8px; }
+.world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.panel { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+.face {
+  position: absolute; inset: 0; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.face.print { background: #2f2f31 url(sheet.jpg) no-repeat; }
+.face.paper {
+  transform: rotateY(180deg); background:
+    radial-gradient(140% 120% at 30% 20%, #fbfaf7, var(--paper) 70%, #e4e0d8);
+}
+/* printed side shows the file exactly as designed; blank side is plain paper */
+.face.paper { background: var(--paper); }
+/* the slit along the centre fold */
+.panel.slit .face.print::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 2;
+  background: linear-gradient(rgba(0,0,0,.55), rgba(255,255,255,.35));
+}
+.panel.slit .face.paper::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; z-index: 2; background: rgba(0,0,0,.35);
+}
+.shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 3; }
+.shadow {
+  position: absolute; left: 0; top: 0; border-radius: 4px;
+  background: rgba(0,0,0,.6); filter: blur(24px); pointer-events: none;
+}
+
+.caption { display: flex; align-items: center; gap: 18px; font-size: 13px; letter-spacing: .04em; padding-block: 6px 18px; }
+.caption .label { color: var(--ink-soft); font-style: italic; min-width: 17ch; text-align: center; }
+.caption button {
+  font: inherit; color: var(--ink); background: none; border: 0; padding: 8px 10px; cursor: pointer;
+  font-size: 18px; line-height: 1; border-radius: 4px;
+}
+.caption button:disabled { opacity: .25; cursor: default; }
+.caption button:focus-visible { outline: 2px solid var(--gold); }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-soft); opacity: .4; transition: opacity .3s, background .3s; }
+.dots i.on { background: var(--gold); opacity: 1; }
+.dots i:last-child { border-radius: 1px; }
+html.in-site, html.in-site * { cursor: none !important; }
+/* portfolio: just the two arrows, matching the brand-guide controls */
+.caption { gap: 22px; padding-block: 6px 18px; }
+.caption .label, .caption .dots { display: none; }
+.caption button { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: #2E2824; }
+.caption button:hover { background: rgba(46, 40, 36, .08); }
+.caption button:disabled:hover { background: none; }
+.caption button:focus-visible { outline: 1.5px solid #2E2824; outline-offset: 2px; }
+.caption svg { width: 18px; height: 18px; display: block; }
+</style>
+
+<div class="scene" id="scene" tabindex="0" role="button" aria-label="Baskerville mini zine. Click or use the arrow keys to turn pages; the last turn unfolds the sheet.">
+  <div class="world" id="world"><div class="shadow" id="shadow"></div></div>
+</div>
+<div class="caption">
+  <button id="prev" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="label" id="label">Cover</span>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+(() => {
+  /*
+   Sheet panels (column c 0..3, row r 0=top,1=bottom). Top row is printed upside down.
+     t1 t2 t3 t4      pages 5 4 3 2
+     b1 b2 b3 b4      pages 6 7 back front
+   Slit: between t2/b2 and t3/b3. Folded, the sheet becomes four two-ply "arms" around the spine:
+     R = b4+t4 (cover / p2), B = t3+t2 (p3 / p4), L = t1+b1 (p5 / p6), F = b2+b3 (p7 / back).
+   State: rho per arm (angle about the spine), a = how far the slit is pushed open (90 = plus sign,
+   0 = flat strip), b = lengthwise fold (180 folded, 0 flat), plus the camera.
+  */
+  const D = Math.PI / 180;
+  const PANELS = [];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) PANELS.push({ id: (r ? "b" : "t") + (c + 1), c, r });
+  const ARM = { b1: "L", t1: "L", b2: "F", b3: "F", t2: "B", t3: "B", b4: "R", t4: "R" };
+  const PLUS = { R: 0, F: 90, L: 180, B: 270 };
+  const STACK = { R: 3, B: 2, L: 1, F: 0 };
+  const base = (id, a) => ({ b1: 180, t1: 180, b2: a, t2: -a, b3: 180 - a, t3: 180 + a, b4: 0, t4: 0 })[id];
+  const strip = id => ({ b1: 180, t1: 180, b3: 180, t3: 180 })[id] ?? 0;
+
+  const world = document.getElementById("world");
+  const shadow = document.getElementById("shadow");
+  const scene = document.getElementById("scene");
+  const els = PANELS.map(p => {
+    const el = document.createElement("div");
+    el.className = "panel" + (p.r === 0 && (p.c === 1 || p.c === 2) ? " slit" : "");
+    el.innerHTML = '<div class="face print"><div class="shade"></div></div><div class="face paper"><div class="shade"></div></div>';
+    world.append(el);
+    return { el, print: el.children[0], shP: el.children[0].firstChild, shB: el.children[1].firstChild };
+  });
+
+  let PW = 300, PH = 375, SHEET_S = .5;
+  function size() {
+    const r = scene.getBoundingClientRect();
+    PW = Math.max(120, Math.min(r.width * 0.43, r.height * 0.82 / 1.25, 400));
+    PH = PW * 1.25;
+    SHEET_S = Math.min(1, r.width * 0.94 / (4 * PW), r.height * 0.9 / (2 * PH));
+    scene.style.perspective = (PW * 6) + "px";
+    PANELS.forEach((p, i) => {
+      const s = els[i].el.style;
+      s.width = PW + "px"; s.height = PH + "px";
+      const f = els[i].print.style;
+      f.backgroundSize = `${4 * PW}px ${2 * PH}px`;
+      f.backgroundPosition = `${-p.c * PW}px ${-p.r * PH}px`;
+    });
+  }
+
+  const L = (() => { const v = [-0.35, -0.55, 0.76], n = Math.hypot(...v); return v.map(x => x / n); })();
+
+  function render(V) {
+    const g = 0.5, th = 1.6;
+    PANELS.forEach((p, i) => {
+      const arm = ARM[p.id], rho = V[arm], d = rho - PLUS[arm];
+      const phi = base(p.id, V.a) + d;
+      const side = p.c <= 1 ? -1 : 1;
+      const P = side * PW * Math.cos(V.a * D);
+      const o = STACK[arm] * th * (V.a / 90);
+      const x = P * Math.cos(d * D) - Math.sin(rho * D) * o;
+      const z = P * Math.sin(d * D) + Math.cos(rho * D) * o;
+      let m = new DOMMatrix().translate(x, 0, z).rotate(0, -(phi - strip(p.id)), 0).translate(-side * PW, 0, 0);
+      if (p.r === 0) m = m.rotate(V.b, 0, 0);
+      m = m.translate((p.c - 2) * PW, (p.r - 1) * PH, g);
+      els[i].el.style.transform = m.toString();
+      // simple light: darken faces turned away from a top-left lamp
+      const n = [m.m31, m.m32, m.m33];
+      const dot = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
+      els[i].shP.style.opacity = Math.max(0, Math.min(.6, (L[2] - dot) * .45)).toFixed(3);
+      els[i].shB.style.opacity = Math.max(0, Math.min(.6, (L[2] + dot) * .45)).toFixed(3);
+    });
+    const s = V.s * (1 + (SHEET_S - 1) * V.z);
+    world.style.transform =
+      `translateY(${-PH * 0.04}px) rotateX(${V.tilt}deg) rotateY(${V.yaw}deg) scale(${s}) translate3d(${V.cx * PW}px, ${V.cy * PH}px, 0)`;
+    const w = V.sw * PW, h = V.sh * PH;
+    shadow.style.width = w + "px"; shadow.style.height = h + "px";
+    shadow.style.transform = `translate3d(${-V.cx * PW - w / 2}px, ${-V.cy * PH - h / 2 + PH * .03}px, -14px)`;
+    shadow.style.opacity = V.so;
+  }
+
+  /* ---------- keyframes ---------- */
+  // z: 0 = book scale, 1 = whole-sheet scale
+  const BOOK = { a: 90, b: 180, cy: -0.5, s: 1, z: 0, tilt: 14, yaw: 0, sh: 1, so: .5 };
+  const K = [
+    { ...BOOK, R: 0, B: 0, L: 0, F: 0, cx: -0.5, sw: 1 },
+    { ...BOOK, R: 180, B: 0, L: 0, F: 0, cx: 0, sw: 2 },
+    { ...BOOK, R: 180, B: 180, L: 0, F: 0, cx: 0, sw: 2 },
+    { ...BOOK, R: 180, B: 180, L: 180, F: 0, cx: 0, sw: 2 },
+    { ...BOOK, R: 180, B: 180, L: 180, F: 180, cx: 0.5, sw: 1 },
+  ];
+  // the unfold: open into a plus sign, push the slit flat, then open the long fold and turn the sheet over
+  const PLUS_S = { R: 180, B: 90, L: 0, F: -90, a: 90, b: 180, cx: 0, cy: -0.5, s: 1, z: .55, tilt: 52, yaw: -28, sw: 2, sh: 1, so: 0 };
+  const STRIP = { ...PLUS_S, a: 0, z: 1, tilt: 30, yaw: -12, sw: 4, so: 0 };
+  const SHEET = { R: 360, B: 270, L: 180, F: 90, a: 0, b: 0, cx: 0, cy: 0, s: 1, z: 1, tilt: 0, yaw: 0, sw: 4, sh: 2, so: .4 };   // unfolded: flat, facing straight on
+  const UNFOLD = [[PLUS_S, 1300], [STRIP, 1100], [SHEET, 1400]];
+  const REFOLD = [[STRIP, 1300], [PLUS_S, 1100], [{ ...K[0] }, 1400]];
+
+  const labels = ["Cover", "History", "Alphabet & Numbers", "Letterforms & Weights", "Back cover", "Unfolded sheet"];
+  const dots = document.getElementById("dots");
+  labels.forEach(() => dots.append(document.createElement("i")));
+
+  let V = { ...SHEET }, state = 5, busy = false;   // starts unfolded; the first click folds it into the cover
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  function tween(to, ms) {
+    return new Promise(done => {
+      const from = { ...V }, t0 = performance.now(), dur = reduce ? 1 : ms;
+      const step = now => {
+        const t = Math.min(1, (now - t0) / dur), e = ease(t);
+        for (const k in to) V[k] = from[k] + (to[k] - from[k]) * e;
+        render(V);
+        t < 1 ? requestAnimationFrame(step) : done();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  async function run(steps, next) {
+    busy = true; state = next; ui();
+    for (const [to, ms] of steps) await tween(to, ms);
+    busy = false;
+  }
+
+  function go(dir) {
+    if (busy) return;
+    if (state === 5) {
+      if (dir > 0) return run(REFOLD, 0);                              // fold back up to the cover
+      return run([...UNFOLD].reverse().slice(1).map(([k, ms]) => [k, ms]).concat([[K[4], 1300]]), 4);
+    }
+    if (state === 4 && dir > 0) return run(UNFOLD, 5);                 // the last turn opens the whole sheet
+    const s = state + dir;
+    if (s < 0 || s > 4) return;
+    run([[K[s], 950]], s);
+  }
+
+  function ui() {
+    document.getElementById("label").textContent = labels[state];
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === state));
+    document.getElementById("prev").disabled = state === 0;
+    document.getElementById("next").setAttribute("aria-label", state === 4 ? "Unfold" : state === 5 ? "Fold up" : "Forward");
+  }
+
+  scene.addEventListener("click", e => {
+    if (state === 0 || state >= 4) return go(1);
+    const r = scene.getBoundingClientRect();
+    go(e.clientX > r.left + r.width / 2 ? 1 : -1);
+  });
+  document.getElementById("prev").onclick = () => go(-1);
+  document.getElementById("next").onclick = () => go(1);
+  addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else if ((e.key === "Enter" || e.key === " ") && document.activeElement === scene) { e.preventDefault(); go(1); }
+  });
+  addEventListener("resize", () => { size(); render(V); });
+
+  size(); render(V); ui();
+  // report the mouse to the portfolio page so its dot cursor keeps following over the zine
+  if (window.parent !== window && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.documentElement.classList.add('in-site');
+    addEventListener('mousemove', e => parent.postMessage({ type: 'dot', x: e.clientX, y: e.clientY, big: !!e.target.closest('button, .scene') }, '*'), { passive: true });
+  }
+})();
+</script>
+
+</body></html>

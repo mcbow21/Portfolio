@@ -228,10 +228,31 @@ var Fold = (function () {
     var qx = new THREE.Quaternion(), qy = new THREE.Quaternion();
     var AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
 
-    function go(s) { step = s; target = s; resetting = true; vx = vy = 0; zoomF = 1; panX = panY = 0; canvas.setAttribute('aria-label', 'Beautiful Banff folding poster: ' + STEPS[step].name + ', step ' + (step + 1) + ' of 4. Drag to rotate; tap to unfold.'); }
+    // what the arrows step through: the folded front, turned over to the postcard side, then the three unfold stages
+    var VIEWS = [
+      { name: 'Folded, front', pose: 0, back: false },
+      { name: 'Folded, postcard side', pose: 0, back: true },
+      { name: 'Wildlife of Banff', pose: 1, back: false },
+      { name: 'Explore Banff', pose: 2, back: false },
+      { name: 'Full poster', pose: 3, back: false },
+      { name: 'Full poster, back', pose: 3, back: true }
+    ];
+    var LAST = VIEWS.length - 1, ui = 0;
+    var backQ = restQ.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+    var aimQ = restQ;
+    var fprev = root.querySelector('.fprev'), fnext = root.querySelector('.fnext');
+    function go(s) {
+      ui = s; step = VIEWS[s].pose; target = step; aimQ = VIEWS[s].back ? backQ : restQ;
+      resetting = true; vx = vy = 0; zoomF = 1; panX = panY = 0;
+      canvas.setAttribute('aria-label', 'Beautiful Banff folding poster: ' + VIEWS[s].name + ', ' + (s + 1) + ' of ' + VIEWS.length + '. Use the arrows to turn and unfold it.');
+      if (fprev) fprev.disabled = ui === 0;
+      if (fnext) fnext.setAttribute('aria-label', ui === LAST ? 'Fold it back up' : 'Next');
+    }
+    if (fprev) fprev.addEventListener('click', function () { if (ui > 0) go(ui - 1); });
+    if (fnext) fnext.addEventListener('click', function () { go(ui === LAST ? 0 : ui + 1); });   // after the back of the full poster it folds all the way up again
     canvas.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); if (step < 3) go(step + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, step - 1)); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(ui === LAST ? 0 : ui + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (ui > 0) go(ui - 1); }
     });
 
     function applyRot(dx, dy) {
@@ -281,8 +302,7 @@ var Fold = (function () {
       lx = e.clientX; ly = e.clientY;
       moved += Math.hypot(dx, dy);
       if (zoomed()) { var u = unitPx(); panX -= dx * u; panY += dy * u; clampPan(); vx = vy = 0; return; }
-      applyRot(dx, dy);
-      vx = vx * 0.5 + dx * 0.5; vy = vy * 0.5 + dy * 0.5;
+      // the poster only turns with the arrows now (no free 360 rotation)
     });
     function endPointer(e) {
       pointers.delete(e.pointerId);
@@ -291,7 +311,7 @@ var Fold = (function () {
       var wasClick = moved < 5 && performance.now() - t0 < 500 && e.type === 'pointerup';
       dragging = false;
       if (reduce) vx = vy = 0;
-      if (wasClick) go(step === 3 ? 0 : step + 1);
+      if (wasClick) go(ui === LAST ? 0 : ui + 1);
     }
     // trackpad pinch (and ctrl/cmd + scroll) zooms; a plain scroll still scrolls the page
     canvas.addEventListener('wheel', function (e) {
@@ -348,8 +368,8 @@ var Fold = (function () {
       setPose(T);
       if (!dragging && (Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02)) { applyRot(vx, vy); vx *= 0.93; vy *= 0.93; }
       if (resetting) {
-        rig.quaternion.slerp(restQ, reduce ? 1 : 0.1);
-        if (rig.quaternion.angleTo(restQ) < 0.003) { rig.quaternion.copy(restQ); resetting = false; }
+        rig.quaternion.slerp(aimQ, reduce ? 1 : 0.07);
+        if (rig.quaternion.angleTo(aimQ) < 0.003) { rig.quaternion.copy(aimQ); resetting = false; }
       }
       // camera glides at the same pace on any screen; while the poster is moving it may pull back but never pushes in,
       // so when it folds up the view stays zoomed out for the first half, then settles in while it finishes

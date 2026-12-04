@@ -18,7 +18,7 @@
 
   --px: calc(min(100vw, 1680px) / 1440);
   --gutter: max(0px, (100vw - 1680px) / 2);   /* on screens wider than the design's max, the extra space is split evenly so everything stays centred */
-  --edge0: calc(76 * var(--px));   /* one side margin for every page (about 5.3% of the width), scaling with the screen */
+  --edge0: calc(120 * var(--px));   /* one side margin for every page (about 5.3% of the width), scaling with the screen */
   --edge: calc(var(--edge0) + var(--gutter));
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -66,7 +66,7 @@ a { color: inherit; text-decoration: none; }
 .nav a::after, .foot-bar a::after { content: attr(data-text); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
 .nav .nav-logo {
   margin-right: auto; font-family: var(--serif); font-weight: 400; text-transform: none; letter-spacing: var(--tight);
-  font-size: calc(28 * var(--px)); line-height: 1; color: var(--brown);
+  font-size: calc(36 * var(--px)); line-height: 1; color: var(--brown);
 }
 .nav a.nav-logo::after { content: none; }
 .nav a.nav-logo:hover { font-weight: 400; transform: none; }
@@ -112,7 +112,7 @@ a { color: inherit; text-decoration: none; }
 
 .peek {
   display: inline-flex; flex-direction: column; align-items: center;
-  margin-top: calc(150 * var(--px));
+  margin-top: calc(96 * var(--px));   /* sits higher so the opening screen has breathing room under it */
   font-size: calc(90 * var(--px));
   line-height: .78;
 }
@@ -1468,3 +1468,311 @@ body.fc-open .fc-veil { opacity: 1; pointer-events: auto; }
   .behind-photos { gap: 10px; margin: 28px 0 0; }
   .behind-photos figure { width: auto; flex: 1; height: auto; aspect-ratio: 230 / 327; border-radius: 14px; }
 }
+
+/* ===== ba.be.O: template layout. Each section is one centred block with its title turned sideways on the
+   left and the description in a small outlined box under the bottom-right corner. Page margins 100. ===== */
+body:has(.case) { --edge0: calc(100 * var(--px)); --edge: calc(var(--edge0) + var(--gutter)); }
+.bsec {
+  --work: 1; --bw: min(calc(838 * var(--px)), calc((100vh - 220px) * 838 / 596));   /* block width: 838 at 1440, smaller on short screens so a picture always fits */
+  position: relative; width: var(--bw); margin: calc(200 * var(--px)) auto 0;
+}
+.case .case-hero + .bsec { margin-top: calc(170 * var(--px)); }
+.bsec-title {
+  position: absolute; right: 100%; top: 0; margin-right: calc(22 * var(--px));
+  writing-mode: vertical-rl; rotate: 180deg;   /* reads bottom to top, ending at the top of the picture */
+  font-family: var(--serif); font-weight: 400; letter-spacing: var(--tight);
+  font-size: calc(50 * var(--px)); line-height: 1; white-space: nowrap;
+}
+.js .bsec:not(.is-in) .bsec-title { opacity: 0; translate: calc(-16 * var(--px)) 0; }
+.bsec-title { transition: opacity 1s ease, translate 1.1s var(--ease); }
+.bsec-note {
+  width: calc(300 * var(--px)); margin: calc(16 * var(--px)) 0 0 auto;
+  padding: calc(12 * var(--px)) calc(16 * var(--px)) calc(13 * var(--px));
+  border: 1px solid var(--brown); border-radius: calc(8 * var(--px));
+  font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px));
+  text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty;
+}
+.bsec figure, .bsec .grid { margin: 0; }
+.bsec.step-brief > figure { height: auto; aspect-ratio: 838 / 596; overflow: hidden; border-radius: calc(30 * var(--px)); }
+.bsec.step-brief > figure img { width: 100%; height: 100%; object-fit: cover; scale: 1; }
+.bsec.step-vision .grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: none; aspect-ratio: 838 / 596; }
+.bsec.step-making .grid {
+  display: grid; grid-template-rows: none; grid-auto-rows: calc(var(--bw) * 596 / 838 * .7);
+}
+.bsec.step-making .palette { grid-area: pal; }
+.bsec.step-making .type-specimen { grid-area: type; }
+.bsec.step-making .grid { grid-template-columns: 40fr 20fr 40fr; grid-template-areas: "pal photo photo" "blank blank type"; }
+.bsec .photo { overflow: hidden; }
+.bsec .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* guide: the book sits centred in the block */
+.bsec.step-guide .gbook-wrap { width: 100%; }
+.bsec.step-guide .gbook-stage { width: calc(var(--bw) * 1.2); }
+.case .gbook, .case .gbook-nav { transform: none; translate: none; }
+.case .gbook.closed-front { transform: translateX(-25%); }
+.case .gbook.closed-back { transform: translateX(25%); }
+/* application: three portrait columns, then two landscape pictures */
+.app-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(16 * var(--px)); }
+.app-grid figure { grid-column: span 2; aspect-ratio: 690 / 935; overflow: hidden; border-radius: calc(14 * var(--px)); height: auto; }
+.app-grid figure.wide { grid-column: span 3; aspect-ratio: 1.43; }
+.app-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.case .next { margin-top: calc(160 * var(--px)); }
+@media (max-width: 700px) {
+  .bsec { --bw: calc(100vw - 32px); margin-top: 72px; }
+  .bsec-title { position: static; writing-mode: horizontal-tb; rotate: none; margin: 0 0 12px; font-size: 32px; }
+  .bsec-note { width: auto; font-size: 14px; line-height: 1.4; }
+  .bsec.step-making .grid { grid-auto-rows: 60vw; }
+  .app-grid { gap: 8px; }
+}
+.bsec .type-specimen { padding-left: calc(40 * var(--px)); gap: calc(40 * var(--px)); }
+.case .bsec .type-specimen img { width: calc(var(--w) * var(--px) * .82); }
+.bsec-note { hyphens: manual; -webkit-hyphens: manual; }
+/* ba.be.O palette: lighter labels with room around them */
+.bsec .palette > div { padding: 0 calc(20 * var(--px)) calc(14 * var(--px)); }
+.bsec .palette > div:hover { padding-left: calc(26 * var(--px)); }
+.bsec .palette b { font-size: calc(17 * var(--px)); letter-spacing: .02em; }
+.bsec .palette span { margin-top: calc(4 * var(--px)); font-size: calc(11 * var(--px)); letter-spacing: .04em; }
+/* wider, shorter description boxes (about half the block) so the justified lines don't stretch */
+.bsec-note { width: auto; padding: calc(14 * var(--px)) calc(20 * var(--px)) calc(15 * var(--px)); }
+@media (max-width: 700px) { .bsec-note { width: auto; } }
+.app-grid img[src*="result-2."] { object-position: 67% 50%; }   /* sign centred in its tile */
+.bsec-note.fade { --d: .25s; }   /* descriptions rise in just after their pictures */
+.bsec-note { border: 0; border-radius: 0; padding: 0; margin-top: calc(18 * var(--px)); }   /* plain text under the pictures, no outline */
+/* ba.be.O: title centred above each block, margins 120, colour + type as two equal halves */
+body:has(.case) { --edge0: calc(120 * var(--px)); }
+.bsec-title {
+  position: static; writing-mode: horizontal-tb; rotate: none; margin: 0 0 calc(44 * var(--px));
+  text-align: center; font-size: calc(64 * var(--px));
+}
+.js .bsec:not(.is-in) .bsec-title { translate: 0 calc(20 * var(--px)); }
+.bsec.step-making .grid { grid-template-columns: 1fr 1fr; grid-template-areas: none; grid-auto-rows: auto; aspect-ratio: 838 / 700; }
+.bsec.step-making .palette, .bsec.step-making .type-specimen { grid-area: auto; }
+.bsec .type-specimen { padding-left: calc(70 * var(--px)); gap: calc(44 * var(--px)); }
+.case .bsec .type-specimen img { width: calc(var(--w) * var(--px)); }
+@media (max-width: 700px) { .bsec-title { font-size: 34px; margin-bottom: 16px; } }
+/* the two photos sit side by side under the palette + typefaces */
+.color-photos { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--px)); margin-top: calc(16 * var(--px)); }
+.color-photos figure { aspect-ratio: 4 / 5; border-radius: calc(30 * var(--px)); overflow: hidden; }
+.color-photos .fade, .color-photos.fade { --d: .12s; }
+/* ba.be.O, final: title + description on the left, the work on the right, 96 between sections */
+@media (min-width: 701px) {
+  .bsec {
+    --bw: calc(1440 * var(--px) - 2 * var(--edge0) - 375 * var(--px));   /* work column: 825 at 1440 */
+    width: calc(1440 * var(--px) - 2 * var(--edge0)); margin: calc(96 * var(--px)) auto 0;
+    display: grid; grid-template-columns: calc(330 * var(--px)) 1fr; column-gap: calc(45 * var(--px));
+    grid-template-areas: "title work" "note work"; grid-template-rows: auto 1fr; align-items: start;
+  }
+  .case .case-hero + .bsec { margin-top: calc(96 * var(--px)); }
+  .bsec > :not(.bsec-title):not(.bsec-note) { grid-area: work; min-width: 0; }
+  .bsec-title { grid-area: title; text-align: left; white-space: normal; font-size: calc(72 * var(--px)); line-height: .95; margin: calc(-6 * var(--px)) 0 0; }
+  .bsec-note { grid-area: note; margin-top: calc(40 * var(--px)); font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); }
+  .bsec.step-making .grid { aspect-ratio: 950 / 850; }
+  .bsec.step-guide .gbook-stage { width: 100%; }
+  .case .next { margin-top: calc(96 * var(--px)); }
+}
+.js .bsec:not(.is-in) .bsec-title { translate: 0 calc(20 * var(--px)); }
+/* ba.be.O on an 8px grid: 120 margins | 328 text | 48 gap | 824 work (at 1440) */
+@media (min-width: 701px) {
+  .case .case-hero { height: calc(856 * var(--px)); }
+  .case .case-info { width: calc(328 * var(--px)); }
+  .case .case-cover {
+    left: calc(var(--edge) + 376 * var(--px)); top: calc(152 * var(--px));
+    width: calc(824 * var(--px)); height: calc(704 * var(--px)); border-radius: calc(32 * var(--px));
+  }
+  .bsec { --bw: calc(824 * var(--px)); grid-template-columns: calc(328 * var(--px)) 1fr; column-gap: calc(48 * var(--px)); }
+  .bsec-title { margin-top: calc(-8 * var(--px)); }
+  .bsec-note { margin-top: calc(40 * var(--px)); font-size: calc(16 * var(--px)); line-height: calc(24 * var(--px)); }
+}
+.bsec.step-brief > figure, .bsec .grid, .color-photos figure { border-radius: calc(32 * var(--px)); }
+.app-grid { gap: calc(16 * var(--px)); }
+.app-grid figure { border-radius: calc(16 * var(--px)); }
+.bsec .palette > div { padding: 0 calc(24 * var(--px)) calc(16 * var(--px)); }
+.bsec .palette > div:hover { padding-left: calc(32 * var(--px)); }
+.bsec .palette b { font-size: calc(16 * var(--px)); }
+.bsec .palette span { margin-top: calc(8 * var(--px)); font-size: calc(12 * var(--px)); line-height: 1; }
+.bsec .type-specimen { padding-left: calc(72 * var(--px)); gap: calc(48 * var(--px)); }
+@media (min-width: 701px) { .case .case-title { font-size: calc(96 * var(--px)); top: calc(152 * var(--px)); } }
+.bsec .palette b { font-size: calc(20 * var(--px)); letter-spacing: 0; } .bsec .palette span { font-size: calc(12 * var(--px)); margin-top: calc(4 * var(--px)); } .bsec .palette > div { padding-bottom: calc(24 * var(--px)); }
+@media (min-width: 701px) { .bsec.step-result .app-grid { grid-column: 1 / -1; grid-row: 1 / -1; } }   /* no title: the photos run margin to margin */
+/* ba.be.O intro on the 8px grid: starts 96 under the nav, photo 824 x 640, next section 96 below */
+@media (min-width: 701px) {
+  .case .case-hero { height: calc(736 * var(--px)); }
+  .case .case-title { top: calc(96 * var(--px)); }
+  .case .case-cover { top: calc(96 * var(--px)); height: calc(640 * var(--px)); }
+  .case .case-info { bottom: calc(-8 * var(--px)); }
+  .case .case-info h2 { font-size: calc(24 * var(--px)); }
+  .case .case-info p { margin-top: calc(16 * var(--px)); font-size: calc(20 * var(--px)); line-height: calc(24 * var(--px)); }
+  .case .case-info p + h2 { margin-top: calc(48 * var(--px)); }
+}
+@media (min-width: 701px) { .bsec.step-result { display: block; } .bsec.step-result .bsec-title { margin: 0 0 calc(48 * var(--px)); } }   /* Application: title on top, photos margin to margin underneath */
+.bsec-note { text-align: left; }
+
+/* the same layout on every project page: pieces that used to be scaled to the old 882 work column */
+.bsec > .img-placeholder { height: auto; aspect-ratio: 838 / 596; border-radius: calc(32 * var(--px)); }
+.bsec > .illus, .bsec > .making-panel { zoom: calc(824 / 882); }
+.bsec figure.making-panel:hover img { transform: translateY(-8px); }
+.bsec > .fold { width: 100%; margin: 0; display: flex; flex-direction: column; gap: calc(16 * var(--px)); }
+.bsec > .box3d { width: 100%; margin-top: 0; }
+.case .bsec.step-dino-result { margin-top: calc(96 * var(--px)); }
+@media (min-width: 701px) {
+  .bsec > .kit-row { grid-column: 1 / -1; grid-row: 3; width: 100%; margin: calc(72 * var(--px)) 0 0; }
+}
+.bsec .illus-elk { left: calc(-402 * var(--px)); }   /* elk starts right on the page margin */
+@media (min-width: 701px) { .bsec.step-dino-result > .kit-row { grid-area: auto; grid-column: 1 / -1; grid-row: 3; } }   /* cards, tools and block: full-width row under the box */
+.bsec > .kit-row { display: grid; grid-template-columns: 49% 51%; align-items: center; }
+.bsec-title .nowrap { white-space: nowrap; }
+/* Banff: animals tucked up closer under the Fairmont */
+@media (min-width: 701px) {
+  .bsec .illus { height: calc(1040 * var(--px)); }
+  .bsec .illus-elk { top: calc(600 * var(--px)); }
+  .bsec .illus-moose { top: calc(628 * var(--px)); }
+  .bsec .illus-sheep { top: calc(646 * var(--px)); }
+}
+.bsec .illus-box img { top: 0; }   /* Fairmont top level with the section title */
+@media (min-width: 701px) {
+  .bsec .illus { height: calc(1018 * var(--px)); }   /* ends at the bottom of the lowest animal, so the next section is 96 below */
+  .bsec .illus-elk { top: calc(580 * var(--px)); }   /* 48 under the Fairmont */
+  .bsec .illus-moose { top: calc(608 * var(--px)); }
+  .bsec .illus-sheep { top: calc(626 * var(--px)); }
+}
+@media (min-width: 701px) { .case .case-info p { font-size: calc(22 * var(--px)); line-height: calc(28 * var(--px)); } }
+
+/* ===== Kids Day Out ===== */
+.case-kdo .panel-light { background: #F15859; }
+.case-kdo .panel-dark { background: #F2F2F2; }
+.case-kdo .swap .panel-light { background: #F2F2F2; }
+.case-kdo .swap .panel-dark { background: #F15859; }
+.case .case-kdo .panel-light img, .case-kdo .panel-light img { width: calc(248 * var(--px)); }
+.case-kdo .panel-dark img { width: calc(296 * var(--px)); }
+.case-kdo .palette > div.on-dark { color: #FFFFFF; }
+.case-kdo .type-specimen { background: #F2F2F2; }
+.app-ph { background: #F2F2F2; cursor: default; }
+/* KDO guide: landscape pages, so the book runs the full content width under the title and description */
+@media (min-width: 701px) {
+  .case-kdo .bsec.step-guide { display: block; }
+  .case-kdo .bsec.step-guide .bsec-note { max-width: calc(656 * var(--px)); margin: calc(24 * var(--px)) 0 0; }
+  .case-kdo .bsec.step-guide .gbook-wrap { margin-top: calc(48 * var(--px)); }
+}
+.case-kdo .gbook-stage { aspect-ratio: 32 / 9; }
+.case-kdo .gface { background: #fff; }
+
+/* ===== Mini Zine ===== */
+.zine-word {
+  font-family: "Libre Baskerville", Baskerville, Georgia, serif; font-weight: 400; color: #AF8C3B;
+  font-size: calc(104 * var(--px)); line-height: 1; text-align: center; letter-spacing: 0; margin: 0;
+}
+@media (min-width: 701px) { .step-zine-brief .zine-word { align-self: center; } }
+.case-zine .type-specimen { background: #F2F2F2; padding-left: calc(56 * var(--px)); gap: calc(16 * var(--px)); }
+.zine-type span { font-family: "Libre Baskerville", Baskerville, Georgia, serif; font-size: calc(32 * var(--px)); line-height: 1.2; color: #3A3A3C; }
+.case-zine .palette > div.on-dark { color: #FFFFFF; }
+.case-zine .palette > div:not(.on-dark) { color: #3A3A3C; }
+@media (min-width: 701px) {
+  .bsec.step-zine-app { display: block; }
+  .bsec.step-zine-app .bsec-title { margin: 0 0 calc(48 * var(--px)); }
+}
+.zine3d iframe { display: block; width: 100%; height: 680px; border: 0; background: transparent; }
+@media (max-width: 700px) { .zine3d iframe { height: 120vw; } .zine-word { font-size: 48px; margin: 8px 0 16px; } }
+/* colour swatches sit above the page grain so every hex shows at its true, 100% colour;
+   the enlarged-photo view and the dino card zoom move above them so they still cover the page */
+.bsec .palette { position: relative; z-index: 9001; }
+.lightbox { z-index: 9500; }
+.fc-veil { z-index: 9600; }
+.fcard.fc-zoom { z-index: 9601; }
+.fold-nav { padding-bottom: 0; justify-content: center; align-self: center; }   /* Banff poster arrows: same look as the brand guides */
+/* intro: THE PROJECT / SERVICES sit centred in the space between the title and the bottom of the photo */
+@media (min-width: 701px) {
+  .case .case-info { top: calc((96 + 2 * 96 * .9) * var(--px)); bottom: 0; left: var(--edge); display: flex; flex-direction: column; justify-content: center; }
+}
+/* zine typefaces: the four weights centred in their panel */
+.case-zine .zine-type { padding-left: 0; align-items: center; justify-content: center; text-align: center; }
+/* intro text at a fixed 22pt on every project page (headings 24), with even 8-grid spacing */
+@media (min-width: 701px) {
+  .case .case-info h2 { font-size: 24px; line-height: 1; }
+  .case .case-info p { font-size: 22px; line-height: 28px; margin-top: 16px; }
+  .case .case-info p + h2 { margin-top: 48px; }
+}
+/* intro as a two-column grid: title + text on the left (text centred in the space under the title), photo on the right.
+   The intro grows if the 22pt text ever needs more room, so nothing overlaps on smaller screens */
+@media (min-width: 701px) {
+  .case .case-hero {
+    height: auto; width: calc(1440 * var(--px) - 2 * var(--edge0)); margin: 0 auto; padding-top: calc(96 * var(--px));
+    display: grid; grid-template-columns: calc(328 * var(--px)) 1fr; column-gap: calc(48 * var(--px)); grid-template-rows: auto 1fr;
+  }
+  .case .case-title { position: static; grid-column: 1; grid-row: 1; }
+  .case .case-info { position: static; grid-column: 1; grid-row: 2; width: auto; margin: 24px 0; top: auto; bottom: auto; left: auto; }
+  .case .case-cover { position: static; grid-column: 2; grid-row: 1 / span 2; width: 100%; height: calc(640 * var(--px)); align-self: start; }
+}
+@media (min-width: 701px) {
+  .case .case-info { margin: 0; padding-top: 24px; }   /* at least 24 under the title; the next section stays 96 below whichever ends lower */
+}
+@media (min-width: 701px) {
+  .case .case-cover { position: relative; }   /* keeps the photo's edge highlight on the photo itself */
+  .case .case-info { margin: 24px 0 0; padding-top: 0; }
+}
+@media (min-width: 701px) { .case .case-cover { top: auto; left: auto; } }
+/* Dino 3D modeling: the panel hugs the model, so Packaging sits the usual 96 below it */
+.bsec > .making-panel { height: auto; }
+/* "check out my recent work" always leaves ~96 of space under it on the opening screen:
+   the gap above it shrinks on shorter screens (never below 32) and stays 96 on tall ones */
+@media (min-width: 701px) {
+  .hero .peek { margin-top: clamp(calc(32 * var(--px)), calc(100svh - 790 * var(--px)), calc(96 * var(--px))); }
+}
+/* "Check out my recent work!": more room under the name, a touch smaller so the opening screen still breathes below it */
+@media (min-width: 701px) {
+  .hero .peek { margin-top: calc(152 * var(--px)); font-size: calc(72 * var(--px)); }
+}
+.app-grid img[src*="app-mug"] { object-position: 52% 60%; }   /* mug centred in its tall tile */
+
+/* ---------- OPENING LOADER (home page) ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 8900; background: #2E2824;
+  display: grid; place-items: center; overflow: hidden; will-change: transform;
+}
+.loader-card {
+  position: relative; height: min(46vh, 460px); aspect-ratio: 4 / 5;
+  transform: scale(.03); will-change: transform;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+}
+.loader-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.loader-card img.on { opacity: 1; }   /* each new design lands on top of the last */
+html.is-loading, html.is-loading body { overflow: hidden; }
+/* loader card corners match the carousel tiles (30 on a 432-wide tile) */
+.loader-card { overflow: hidden; border-radius: calc(min(46vh, 460px) * 4 / 5 * 30 / 432); }
+/* KDO brief: the K-to-figure sketch sits open on the page, centred against the title and text */
+.kdo-sketch { display: grid; place-items: center; }
+.kdo-sketch img { width: 78%; height: auto; display: block; }
+@media (min-width: 701px) { .bsec > .kdo-sketch { align-self: center; } }
+/* Banff brief: the layout sketch sits under the description in the text column */
+@media (min-width: 701px) {
+  .bsec.step-brief:has(.brief-sketch) { grid-template-areas: "title work" "note work" "sketch work"; grid-template-rows: auto auto 1fr; }
+  .bsec > .brief-sketch { grid-area: sketch; margin-top: calc(32 * var(--px)); }
+}
+.brief-sketch img { width: 100%; height: auto; display: block; }
+.brief-sketch { --d: .35s; }
+@media (max-width: 700px) { .brief-sketch { margin-top: 24px; } }
+@media (min-width: 701px) { .bsec.step-brief > .brief-sketch { grid-area: sketch; } }
+/* one margin everywhere (120): the name still runs exactly edge to edge between them */
+.name { font-size: calc(292 * var(--px)); }
+/* the opening screen is just the name, roles and "Check out my recent work!": the carousel waits below the fold */
+@media (min-width: 701px) {
+  .hero { min-height: calc(100vh - 121 * var(--px)); min-height: calc(100svh - 121 * var(--px)); box-sizing: border-box; }
+}
+.sketch-babeo img { width: 88%; }   /* ba.be.O brief sketch: nearly square, so a bit narrower */
+.sketch-dino img { width: 88%; }   /* toy brief: the skeleton sketch, wide like the ba.be.O one */
+/* toy brief: the sketch is exactly as tall as "The Brief" + its description (the text sets the height, the sketch fits inside it) */
+@media (min-width: 701px) {
+  .bsec > .sketch-dino { contain: size; align-self: stretch; min-height: 0; }
+  .sketch-dino img { width: auto; height: 100%; max-width: 100%; }
+}
+@media (min-width: 701px) {
+  .bsec > .sketch-dino { position: relative; display: block; }
+  .sketch-dino img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+}
+@media (min-width: 701px) {
+  .sketch-dino img { inset: -6% 0; height: 112%; object-position: right center; }   /* a touch taller than the text, set against the right edge */
+}
+@media (min-width: 701px) { .sketch-dino img { inset: -12.5% 0; height: 125%; } }
+@media (min-width: 701px) { .sketch-dino img { object-position: left center; } }   /* left edge lines up with the colour palette below */
+@media (min-width: 701px) { .sketch-dino img { object-position: center center; } }   /* centred in its column */
+@media (min-width: 701px) { .sketch-dino img { inset: 27.5% 0; height: 45%; object-position: center center; } }   /* Fossil House logo: small, centred against the brief and over the column below */
+/* Banff animals stay put (no dragging); a click still opens them large */
+.illus-animal { cursor: zoom-in; touch-action: auto; translate: none; }
