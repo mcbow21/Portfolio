@@ -1878,3 +1878,4 @@ html.motion-paused .role-track { animation-play-state: paused; }
   .case-gf .case-info { max-width: calc(376 * var(--px)); }
   .case-gf.case .case-cover { height: calc(704 * var(--px)); }
 }
+.case-gf .palette > div.on-ink { color: #120D08; }   /* deepest espresso so the Matcha label clears 4.5:1 */
