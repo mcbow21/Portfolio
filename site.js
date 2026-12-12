@@ -122,21 +122,25 @@ document.querySelectorAll('.typed').forEach(function (el) {
     track.style.transform = 'translate3d(' + x + 'px,0,0)';
   })();
   var paused = false;
-  strip.addEventListener('mouseenter', function () { if (!paused) target = SLOW; });
-  strip.addEventListener('mouseleave', function () { if (!paused) target = BASE; });
-  // WCAG 2.2.2: anything that moves on its own for more than 5 seconds gets a pause control
-  var row = document.createElement('div'); row.className = 'motion-row';
-  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'motion-toggle';
-  var PAUSE = '<svg aria-hidden="true" focusable="false" viewBox="0 0 10 10" fill="currentColor"><rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/></svg><span>Pause motion</span>';
-  var PLAY = '<svg aria-hidden="true" focusable="false" viewBox="0 0 10 10" fill="currentColor"><path d="M2 1l7 4-7 4z"/></svg><span>Play motion</span>';
-  btn.innerHTML = PAUSE; btn.setAttribute('aria-pressed', 'false');
-  btn.addEventListener('click', function () {
-    paused = !paused; target = paused ? 0 : BASE;
+  var hovering = false;
+  strip.addEventListener('mouseenter', function () { hovering = true; if (!paused) target = SLOW; });
+  strip.addEventListener('mouseleave', function () { hovering = false; if (!paused) target = BASE; });
+  // click (or tap) any picture to stop the carousel and the roles ticker; click again to start them.
+  // Keyboard: the carousel is focusable and Enter / Space does the same (WCAG 2.2.2 pause control)
+  strip.setAttribute('tabindex', '0');
+  strip.setAttribute('role', 'region');
+  strip.setAttribute('aria-roledescription', 'carousel');
+  strip.setAttribute('aria-label', 'Featured work. Moving. Press Enter or click to pause.');
+  function toggle() {
+    paused = !paused;
+    target = paused ? 0 : (hovering ? SLOW : BASE);
     if (paused) speed = 0;
-    btn.innerHTML = paused ? PLAY : PAUSE; btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    strip.classList.toggle('is-paused', paused);
     document.documentElement.classList.toggle('motion-paused', paused);
-  });
-  row.appendChild(btn); strip.parentNode.insertBefore(row, strip.nextSibling);
+    strip.setAttribute('aria-label', 'Featured work. ' + (paused ? 'Paused. Press Enter or click to play.' : 'Moving. Press Enter or click to pause.'));
+  }
+  strip.addEventListener('click', toggle);
+  strip.addEventListener('keydown', function (e) { if (e.target === strip && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } });
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 0.05); last = now;
     speed += (target - speed) * Math.min(dt * 3, 1);
