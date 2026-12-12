@@ -1835,3 +1835,46 @@ main:focus { outline: none; }   /* the skip target itself doesn't need a ring */
 .strip { cursor: pointer; }
 html.motion-paused .role-track { animation-play-state: paused; }
 .strip:focus-visible { outline: 2px solid var(--brown); outline-offset: -6px; }
+/* ===== Ground Floor Coffee Co. ===== */
+.case-gf .panel-light { background: #E2DED4; }
+.case-gf .panel-dark { background: #2B2015; }
+.case-gf .swap .panel-light { background: #2B2015; }
+.case-gf .swap .panel-dark { background: #E2DED4; }
+.case.case-gf .panel-light img { width: calc(320 * var(--px)); }
+.case.case-gf .panel-dark img { width: calc(312 * var(--px)); }
+.gf-suite { display: grid; grid-template-columns: 1fr 1.6fr 1fr; align-items: center; gap: calc(48 * var(--px)); padding: calc(64 * var(--px)) calc(48 * var(--px)) 0; }
+.gf-suite img { width: 100%; height: auto; display: block; }
+.gf-suite img:first-child, .gf-suite img:last-child { width: 80%; justify-self: center; }
+.gf-brief { grid-template-columns: 1fr 1fr; gap: calc(48 * var(--px)); align-items: center; }
+.gf-brief img { width: 70%; max-height: calc(240 * var(--px)); object-fit: contain; justify-self: center; }
+.step-gf-vision .palette { grid-template-rows: repeat(6, 1fr); }
+.step-gf-vision .type-specimen { background: #BEB896; }
+.case-gf .palette > div.on-dark { color: #F3ECE4; }
+.case-gf .palette > div:not(.on-dark) { color: #2B2015; }
+/* supporting icons: placed as in the template; each grows a touch on hover and opens large on click */
+.gf-icons { position: relative; aspect-ratio: 1022 / 730; }
+.gf-icons img { position: absolute; height: auto; display: block; cursor: zoom-in; transition: scale .5s var(--ease), filter .5s var(--ease); }
+.gf-icons img:hover, .gf-icons img:focus-visible { scale: 1.06; }
+.gi-stamp { left: 4.9%; top: 3.4%; width: 36%; }
+.gi-turtle { left: 38.6%; top: 9%; width: 41%; rotate: -14deg; }
+.gi-cup { left: 23%; top: 47%; width: 26%; rotate: -10deg; }
+.gi-bean { left: 66.4%; top: 51.8%; width: 26%; }
+/* logo suite: each mark lifts and tilts when hovered */
+.gf-suite img { transition: translate .5s var(--ease), rotate .5s var(--ease); }
+.gf-suite img:hover { translate: 0 calc(-10 * var(--px)); rotate: -4deg; }
+.gf-suite img:nth-child(2):hover { rotate: 0deg; scale: 1.04; }
+.gf-suite img:last-child:hover { rotate: 20deg; }
+.gf-patterns { display: grid; gap: calc(24 * var(--px)); }
+.gf-patterns > div { aspect-ratio: 824 / 240; border-radius: calc(16 * var(--px)); background: var(--p) center / cover no-repeat var(--bg); }
+.step-gf-app .app-grid figure:not(.wide) img[src*="3coffeecup"] { object-position: 60% 50%; }
+.step-gf-app .app-grid figure:not(.wide) img[src*="coffeecup."] { object-position: 62% 50%; }
+@media (max-width: 700px) { .gf-suite { padding: 32px 8px 0; gap: 16px; } }
+.case-gf .panel > img { justify-self: center; align-self: center; }   /* each logo sits dead centre in its half */
+.step-gf-app .app-grid img[src*="app-tote"] { object-position: 66% 50%; }   /* tote centred in its tall tile */
+/* Ground Floor intro: narrower, taller photo so "Ground Floor" fits on one line */
+@media (min-width: 701px) {
+  .case-gf.case .case-hero { grid-template-columns: 1fr calc(680 * var(--px)); }
+  .case-gf .case-title .mask { white-space: nowrap; }
+  .case-gf .case-info { max-width: calc(376 * var(--px)); }
+  .case-gf.case .case-cover { height: calc(704 * var(--px)); }
+}

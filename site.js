@@ -521,7 +521,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
 
 // case studies: click a result image to see it larger; arrows / swipe to move through them, Esc or click outside to close
 (function () {
-  var figs = [].slice.call(document.querySelectorAll('.step-result figure:not(.app-ph), .illus-animal, .making-panel, .lb-extra img, .kit-spread .kit-tools, .kit-spread .kit-block'));
+  var figs = [].slice.call(document.querySelectorAll('.step-result figure:not(.app-ph), .illus-animal, .gf-icons img, .making-panel, .lb-extra img, .kit-spread .kit-tools, .kit-spread .kit-block'));
   if (!figs.length) return;
   var imgs = figs.map(function (f) { return f.tagName === 'IMG' ? f : f.querySelector('img'); });
   var box = document.createElement('div');

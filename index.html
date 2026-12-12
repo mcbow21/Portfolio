@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=103">
+<link rel="stylesheet" href="style.css?v=113">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body id="top">
@@ -23,6 +23,7 @@
     <img src="assets/loader/4-dino.jpg" alt="">
     <img src="assets/loader/1-zine.jpg" alt="">
     <img src="assets/loader/2-banff.jpg" alt="">
+    <img src="assets/loader/6-gf.jpg" alt="">
     <img src="assets/loader/3-babeo.jpg" alt="">
   </div>
 </div>
@@ -36,7 +37,7 @@
   var card = el.querySelector('.loader-card'), imgs = [].slice.call(card.querySelectorAll('img'));
   // one timeline, drawn frame by frame: the card grows from a dot while the designs flick by,
   // then the whole screen drops off the bottom to reveal the page
-  var GROW = 1500, HOLD = 1550, DROP = 850, STEP = 300;
+  var GROW = 1500, HOLD = 1550, DROP = 850, STEP = 250;
   var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var grow = function (t) { return 1 - Math.pow(1 - t, 2.2); };   // starts moving straight away, settles gently
   window.loaderDone = new Promise(function (done) {
@@ -86,19 +87,21 @@
       <div class="set">
         <figure class="mock"><img src="assets/carousel/1-sign.jpg" alt="ba.be.O sign on an ivy-covered brick wall"></figure>
         <figure class="mock"><img src="assets/carousel/2-banff.jpg" alt="Beautiful Banff poster, front and back, floating"></figure>
-        <figure class="mock"><img src="assets/carousel/4-baby.jpg" alt="Baby in a blue ba.be.O knot hat"></figure>
-        <figure class="mock"><img src="assets/carousel/k3-cap.jpg?v=3" alt="White snapback cap with the Kids Day Out smiley face"></figure>
+        <figure class="mock"><img src="assets/carousel/g1-poured.jpg" alt="Sage Ground Floor cup under an espresso machine"></figure>
+        <figure class="mock"><img src="assets/carousel/5-zine.jpg" alt="Baskerville mini zine pages"></figure>
         <figure class="mock"><img src="assets/carousel/3-dino.jpg" alt="Ultimate Dinosaur dig kit box"></figure>
+        <figure class="mock"><img src="assets/carousel/k3-cap.jpg?v=3" alt="White snapback cap with the Kids Day Out smiley face"></figure>
+        <figure class="mock"><img src="assets/carousel/4-baby.jpg" alt="Baby in a blue ba.be.O knot hat"></figure>
+        <figure class="mock"><img src="assets/carousel/7-postcard.jpg" alt="Beautiful Banff postcard, opened"></figure>
+        <figure class="mock"><img src="assets/carousel/g2-croissant.jpg" alt="Croissant in a Ground Floor pastry bag"></figure>
+        <figure class="mock"><img src="assets/carousel/z2-cards.jpg?v=3" alt="Baskerville mini zine pages laid out in rows, gray and gold"></figure>
         <figure class="mock"><img src="assets/carousel/k2-sign.jpg" alt="Kids Day Out sign on a warm wooden wall"></figure>
         <figure class="mock"><img src="assets/carousel/6-window.jpg" alt="ba.be.O logo on a shop window"></figure>
+        <figure class="mock"><img src="assets/carousel/g3-cup.jpg" alt="Sage Ground Floor cup beside a latte and lid"></figure>
         <figure class="mock"><img src="assets/carousel/k7-cards.jpg?v=3" alt="Stack of Kids Day Out business cards"></figure>
-        <figure class="mock"><img src="assets/carousel/5-zine.jpg" alt="Baskerville mini zine pages"></figure>
-        <figure class="mock"><img src="assets/carousel/k6-window.jpg" alt="Kids Day Out logo on a front shop window"></figure>
         <figure class="mock"><img src="assets/carousel/9-blanket.jpg" alt="Rolled ba.be.O knit blankets"></figure>
-        <figure class="mock"><img src="assets/carousel/k4-shirt.jpg" alt="Gray t-shirt with the white Kids Day Out mark"></figure>
-        <figure class="mock"><img src="assets/carousel/7-postcard.jpg" alt="Beautiful Banff postcard, opened"></figure>
-        <figure class="mock"><img src="assets/carousel/k8-banners.jpg?v=3" alt="Two Kids Day Out roll-up banners: patterned and solid red"></figure>
-        <figure class="mock"><img src="assets/carousel/z2-cards.jpg?v=3" alt="Baskerville mini zine pages laid out in rows, gray and gold"></figure>
+        <figure class="mock"><img src="assets/carousel/g4-loyalty.jpg" alt="Ground Floor loyalty cards, sage and cream"></figure>
+        <figure class="mock"><img src="assets/carousel/k6-window.jpg" alt="Kids Day Out logo on a front shop window"></figure>
       </div>
     </div>
   </section>
@@ -120,11 +123,15 @@
         <img src="assets/dino/cover.jpg" alt="">
         <span class="project-cap" aria-hidden="true"><span class="project-name">3D Dino Dig Kit</span><span class="project-type">Packaging &amp; 3D Modeling</span></span>
       </a>
+      <a class="mock project" href="gf.html" aria-label="Ground Floor Coffee Co.: Branding and Visual Identity">
+        <img src="assets/gf/cover.jpg" alt="">
+        <span class="project-cap" aria-hidden="true"><span class="project-name">Ground Floor Coffee Co.</span><span class="project-type">Branding &amp; Visual Identity</span></span>
+      </a>
       <a class="mock project" href="kdo.html" aria-label="Kids Day Out: Branding and Visual Identity">
         <img src="assets/kdo/cover.jpg" alt="">
         <span class="project-cap" aria-hidden="true"><span class="project-name">Kids Day Out</span><span class="project-type">Branding &amp; Visual Identity</span></span>
       </a>
-      <a class="mock project card-fifth" href="zine.html" aria-label="Mini Zine: Typography and Layout">
+      <a class="mock project" href="zine.html" aria-label="Mini Zine: Typography and Layout">
         <img src="assets/baskerville/cover.jpg" alt="">
         <span class="project-cap" aria-hidden="true"><span class="project-name">Mini Zine</span><span class="project-type">Typography &amp; Layout</span></span>
       </a>
@@ -171,6 +178,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="site.js?v=33"></script>
+<script src="site.js?v=34"></script>
 </body>
 </html>
