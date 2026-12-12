@@ -11,19 +11,22 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=97">
+<link rel="stylesheet" href="style.css?v=98">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="nav">
-  <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
-  <a href="about.html" data-text="About">About</a>
-  <a href="index.html" aria-current="page" data-text="Home">Home</a>
-  <a href="connect.html" data-text="Contact">Contact</a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
+    <a href="about.html" data-text="About">About</a>
+    <a href="index.html" aria-current="page" data-text="Home">Home</a>
+    <a href="connect.html" data-text="Contact">Contact</a>
+  </nav>
 </header>
 
-<main class="case case-babeo">
+<main id="main" tabindex="-1" class="case case-babeo">
   <!-- ============ INTRO ============ -->
   <section class="case-hero" data-reveal>
     <h1 class="case-title">
@@ -63,7 +66,7 @@
       <figure class="palette" aria-label="Colour palette">
         <div style="--c:#392F2F" class="on-dark"><b>Espresso</b><span>#392F2F</span></div>
         <div style="--c:#654A3B" class="on-dark"><b>Teddy</b><span>#654A3B</span></div>
-        <div style="--c:#947761" class="on-dark"><b>Fawn</b><span>#947761</span></div>
+        <div style="--c:#947761" class="on-ink"><b>Fawn</b><span>#947761</span></div>
         <div style="--c:#CBB49C"><b>Toasted Oat</b><span>#CBB49C</span></div>
         <div style="--c:#E5D6C8"><b>Sweet Beige</b><span>#E5D6C8</span></div>
       </figure>
@@ -80,16 +83,16 @@
   <section class="bsec step-guide" data-reveal>
     <h2 class="bsec-title"><span class="nowrap">Branding Guide</span></h2>
     <div class="gbook-wrap fade">
-      <div class="gbook-stage" tabindex="0" aria-label="ba.be.O brand guidelines book. Use the arrow keys or click a page to turn it.">
+      <div class="gbook-stage" tabindex="0" role="group" aria-label="ba.be.O brand guidelines book. Use the arrow keys or click a page to turn it.">
         <div class="gbook closed-front" data-pages="42" data-src="assets/babeo/guide/p">
           <div class="gedges l"></div>
           <div class="gedges r"></div>
         </div>
       </div>
       <div class="gbook-nav" aria-label="Page controls">
-        <button class="gprev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="gcount">cover</span>
-        <button class="gnext" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="gprev" type="button" aria-label="Previous page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="gcount" aria-live="polite">Front cover</span>
+        <button class="gnext" type="button" aria-label="Next page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
         <button class="grestart" type="button" hidden>back to front cover</button>
       </div>
     </div>
@@ -144,6 +147,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="site.js?v=30"></script>
+<script src="site.js?v=31"></script>
 </body>
 </html>

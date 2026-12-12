@@ -121,8 +121,22 @@ document.querySelectorAll('.typed').forEach(function (el) {
     while (x > 0) x -= half;
     track.style.transform = 'translate3d(' + x + 'px,0,0)';
   })();
-  strip.addEventListener('mouseenter', function () { target = SLOW; });
-  strip.addEventListener('mouseleave', function () { target = BASE; });
+  var paused = false;
+  strip.addEventListener('mouseenter', function () { if (!paused) target = SLOW; });
+  strip.addEventListener('mouseleave', function () { if (!paused) target = BASE; });
+  // WCAG 2.2.2: anything that moves on its own for more than 5 seconds gets a pause control
+  var row = document.createElement('div'); row.className = 'motion-row';
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'motion-toggle';
+  var PAUSE = '<svg aria-hidden="true" focusable="false" viewBox="0 0 10 10" fill="currentColor"><rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/></svg><span>Pause motion</span>';
+  var PLAY = '<svg aria-hidden="true" focusable="false" viewBox="0 0 10 10" fill="currentColor"><path d="M2 1l7 4-7 4z"/></svg><span>Play motion</span>';
+  btn.innerHTML = PAUSE; btn.setAttribute('aria-pressed', 'false');
+  btn.addEventListener('click', function () {
+    paused = !paused; target = paused ? 0 : BASE;
+    if (paused) speed = 0;
+    btn.innerHTML = paused ? PLAY : PAUSE; btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    document.documentElement.classList.toggle('motion-paused', paused);
+  });
+  row.appendChild(btn); strip.parentNode.insertBefore(row, strip.nextSibling);
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 0.05); last = now;
     speed += (target - speed) * Math.min(dt * 3, 1);
@@ -341,7 +355,7 @@ document.querySelectorAll('.typed').forEach(function (el) {
     prevB.disabled = current === 0;
     nextB.disabled = current === N;
     restart.hidden = current !== N;
-    count.textContent = current === 0 ? 'cover' : current === N ? 'back cover' : (current * 2) + '–' + (current * 2 + 1) + ' / ' + PAGES;
+    count.textContent = current === 0 ? 'Front cover' : current === N ? 'Back cover' : 'Pages ' + (current * 2) + ' and ' + (current * 2 + 1) + ' of ' + PAGES;
   }
   function next() { if (current < N) { turn(leaves[current], true); current++; render(); } }
   function prev() { if (current > 0) { current--; turn(leaves[current], false); render(); } }
@@ -480,12 +494,14 @@ document.querySelectorAll('.typed').forEach(function (el) {
     requestAnimationFrame(function () { c.style.transform = to; document.body.classList.add('fc-open'); });
     c.addEventListener('click', function () { c.classList.toggle('flipped'); });
     open = { card: card, c: c };
+    ['header.nav', 'main', 'footer'].forEach(function (q) { var el = document.querySelector(q); if (el) el.setAttribute('inert', ''); });
     if (window.lenis) lenis.stop();
     c.focus({ preventScroll: true });
   }
   function hide() {
     if (!open) return;
     var o = open; open = null;
+    ['header.nav', 'main', 'footer'].forEach(function (q) { var el = document.querySelector(q); if (el) el.removeAttribute('inert'); });
     o.c.classList.remove('flipped');
     o.c.style.transform = '';
     document.body.classList.remove('fc-open');
@@ -507,12 +523,12 @@ document.querySelectorAll('.typed').forEach(function (el) {
   var box = document.createElement('div');
   box.className = 'lightbox';
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Larger view');
-  var arrow = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="' + d + '"/></svg>'; };
+  var arrow = function (d) { return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="' + d + '"/></svg>'; };
   box.innerHTML = '<img alt="">' +
     '<button class="lb-close" type="button" aria-label="Close">' + arrow('M5 5l14 14M19 5L5 19') + '</button>' +
     '<button class="lb-prev" type="button" aria-label="Previous image">' + arrow('M15 5l-7 7 7 7') + '</button>' +
     '<button class="lb-next" type="button" aria-label="Next image">' + arrow('M9 5l7 7-7 7') + '</button>' +
-    '<span class="lb-count"></span>';
+    '<span class="lb-count" aria-live="polite"></span>';
   document.body.appendChild(box);
   var big = box.querySelector('img'), count = box.querySelector('.lb-count'), at = 0, last = null;
   if (imgs.length < 2) { ['.lb-prev', '.lb-next', '.lb-count'].forEach(function (c) { box.querySelector(c).hidden = true; }); }   // a single picture needs no arrows or counter
@@ -525,16 +541,23 @@ document.querySelectorAll('.typed').forEach(function (el) {
     pre.onload = pre.onerror = function () { big.src = pre.src; big.alt = src.alt; big.classList.toggle('is-art', /\.svg$/i.test(pre.src)); big.classList.remove('swapping'); };
     pre.src = src.dataset.full || src.src;
     count.textContent = (at + 1) + ' / ' + imgs.length;
+    count.setAttribute('aria-label', 'Image ' + (at + 1) + ' of ' + imgs.length + (src.alt ? ': ' + src.alt : ''));
+  }
+  // while the large view is open, the page behind it is hidden from screen readers and the keyboard
+  function setInert(on) {
+    ['header.nav', 'main', 'footer'].forEach(function (q) { var el = document.querySelector(q); if (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } });
   }
   function open(i, byKey) {
     last = document.activeElement;
     show(i);
     box.classList.add('open');
     if (lenis) lenis.stop();
-    if (byKey) box.querySelector('.lb-close').focus({ preventScroll: true });   // only move focus for keyboard users, so no ring shows for mouse clicks
+    setInert(true);
+    box.querySelector('.lb-close').focus({ preventScroll: true });   // focus always moves into the dialog (screen readers activate with a click); the ring only shows for keyboard use
   }
   function close() {
     box.classList.remove('open');
+    setInert(false);
     if (lenis) lenis.start();
     if (last && last.focus) last.focus({ preventScroll: true });
   }
@@ -550,6 +573,12 @@ document.querySelectorAll('.typed').forEach(function (el) {
   document.addEventListener('keydown', function (e) {
     if (!box.classList.contains('open')) return;
     if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {   // keep Tab inside the dialog
+      var f = [].filter.call(box.querySelectorAll('button'), function (b) { return !b.hidden; });
+      var i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
     if (e.key === 'ArrowRight') show(at + 1);
     if (e.key === 'ArrowLeft') show(at - 1);
   });
@@ -644,7 +673,11 @@ document.querySelectorAll('.typed').forEach(function (el) {
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = Object.keys(checks).filter(function (id) { return !check(id, true); });
-    if (bad.length) { target(bad[0]).focus(); note.textContent = ''; return; }
+    if (bad.length) {
+      note.textContent = bad.length === 1 ? '1 answer needs attention before sending.' : bad.length + ' answers need attention before sending.';
+      target(bad[0]).focus();
+      return;
+    }
     var lines = [], services = [];
     [].forEach.call(form.elements, function (el) {
       if (!el.name) return;

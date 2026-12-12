@@ -11,18 +11,21 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=97">
+<link rel="stylesheet" href="style.css?v=98">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body id="top" class="roomy">
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <!-- ============ MEET THE DESIGNER ============ -->
 <div class="about-top" data-reveal>
   <header class="nav">
-    <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
-    <a href="about.html" aria-current="page" data-text="About">About</a>
-    <a href="index.html" data-text="Home">Home</a>
-    <a href="connect.html" data-text="Contact">Contact</a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
+      <a href="about.html" aria-current="page" data-text="About">About</a>
+      <a href="index.html" data-text="Home">Home</a>
+      <a href="connect.html" data-text="Contact">Contact</a>
+    </nav>
   </header>
 
   <div class="bio">
@@ -49,7 +52,7 @@
   </div>
 </div>
 
-<main>
+<main id="main" tabindex="-1">
   <!-- ============ ABOUT ME ============ -->
   <section class="about-me" data-reveal>
     <p class="about-hero" aria-label="Just a really fun girl."><span class="mask"><span aria-hidden="true">Just a really <span class="typed" data-words="fun|cool|creative">fun</span><span class="caret"></span> girl.</span></span></p>
@@ -104,6 +107,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="site.js?v=30"></script>
+<script src="site.js?v=31"></script>
 </body>
 </html>

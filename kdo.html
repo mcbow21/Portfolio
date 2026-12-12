@@ -11,19 +11,22 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=97">
+<link rel="stylesheet" href="style.css?v=98">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="nav">
-  <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
-  <a href="about.html" data-text="About">About</a>
-  <a href="index.html" aria-current="page" data-text="Home">Home</a>
-  <a href="connect.html" data-text="Contact">Contact</a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="nav-logo" href="index.html" aria-label="Mia Bowman, home">mb.</a>
+    <a href="about.html" data-text="About">About</a>
+    <a href="index.html" aria-current="page" data-text="Home">Home</a>
+    <a href="connect.html" data-text="Contact">Contact</a>
+  </nav>
 </header>
 
-<main class="case case-kdo">
+<main id="main" tabindex="-1" class="case case-kdo">
   <!-- ============ INTRO ============ -->
   <section class="case-hero" data-reveal>
     <h1 class="case-title">
@@ -61,11 +64,11 @@
     <h2 class="bsec-title">Color<br>and Type</h2>
     <div class="grid fade">
       <figure class="palette" aria-label="Colour palette">
-        <div style="--c:#F15859" class="on-dark"><b>Strawberry Pink</b><span>#F15859</span></div>
-        <div style="--c:#FBB416" class="on-dark"><b>Sunny Days</b><span>#FBB416</span></div>
-        <div style="--c:#89A3D4" class="on-dark"><b>Cotton Candy</b><span>#89A3D4</span></div>
+        <div style="--c:#F15859" class="on-ink"><b>Strawberry Pink</b><span>#F15859</span></div>
+        <div style="--c:#FBB416"><b>Sunny Days</b><span>#FBB416</span></div>
+        <div style="--c:#89A3D4"><b>Cotton Candy</b><span>#89A3D4</span></div>
         <div style="--c:#026B65" class="on-dark"><b>Jungle Green</b><span>#026B65</span></div>
-        <div style="--c:#A0D298" class="on-dark"><b>Sweet Pistachio</b><span>#A0D298</span></div>
+        <div style="--c:#A0D298"><b>Sweet Pistachio</b><span>#A0D298</span></div>
       </figure>
       <figure class="type-specimen">
         <img src="assets/kdo/type-bella.svg" alt="Bella (Rounded)" style="--w:230">
@@ -80,16 +83,16 @@
     <h2 class="bsec-title"><span class="nowrap">Branding Guide</span></h2>
     <p class="bsec-note fade">This simple branding guide provides Kids Day Out with a clear reference for its brand identity, outlining rules, do’s and don’ts, and visual elements. It ensures consistency across all future materials, helping maintain a cohesive and recognizable brand.</p>
     <div class="gbook-wrap fade">
-      <div class="gbook-stage" tabindex="0" aria-label="Kids Day Out brand guidelines book. Use the arrow keys or click a page to turn it.">
+      <div class="gbook-stage" tabindex="0" role="group" aria-label="Kids Day Out brand guidelines book. Use the arrow keys or click a page to turn it.">
         <div class="gbook closed-front" data-pages="12" data-src="assets/kdo/guide/p">
           <div class="gedges l"></div>
           <div class="gedges r"></div>
         </div>
       </div>
       <div class="gbook-nav" aria-label="Page controls">
-        <button class="gprev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="gcount">cover</span>
-        <button class="gnext" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="gprev" type="button" aria-label="Previous page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="gcount" aria-live="polite">Front cover</span>
+        <button class="gnext" type="button" aria-label="Next page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
         <button class="grestart" type="button" hidden>back to front cover</button>
       </div>
     </div>
@@ -141,6 +144,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="site.js?v=30"></script>
+<script src="site.js?v=31"></script>
 </body>
 </html>
